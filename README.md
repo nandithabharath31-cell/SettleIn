@@ -39,6 +39,12 @@ The frontend never talks to Supabase or Gemini directly. All data goes through t
 
 ## Run it locally
 
+**Get the code** (the repo is private, so accept the collaborator invite first)
+```
+git clone https://github.com/nandithabharath31-cell/SettleIn_0.1.git
+cd SettleIn_0.1
+```
+
 **Frontend** (needs Node.js 20.19+ or 22.12+, LTS from https://nodejs.org)
 ```
 cd Frontend

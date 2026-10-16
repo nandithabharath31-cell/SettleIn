@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**SettleIn** by Team MOSAIC (PES University) is an AI companion that helps college freshers in Bengaluru settle in. It's being built for the **Mystara 2.0 hackathon (Open Innovation track)** as a 24-hour MVP. Pitch deck: `docs/SettleIn by MOSAIC– Mystara 2.0 .pptx`. Build plan and progress: `docs/PLAN.md`.
+**SettleIn** by Team MOSAIC (PES University) is an AI companion that helps college freshers in Bengaluru settle in. It's being built for the **Mystara 2.0 hackathon (Open Innovation track)** as a 24-hour MVP. Pitch deck: `docs/SettleIn by MOSAIC– Mystara 2.0 .pptx`. Build plan and progress: `docs/PLAN.md`. Repo (private): https://github.com/nandithabharath31-cell/SettleIn_0.1, branch `main`.
 
 Three pillars, six features:
 - **Settle**: First 7 Days plan, Student Map

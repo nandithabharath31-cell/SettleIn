@@ -12,7 +12,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 - [x] 0.0 Walkthrough of the existing frontend code (understand what ChatGPT generated) (N)
 - [ ] 0.1 Everyone can run the frontend: `cd Frontend` → `npm install` → `npm run dev` (N). *Works on N's laptop; teammates confirm after 0.2*
-- [ ] 0.2 `git init`, first commit, push to a GitHub repo, add teammates (N)
+- [ ] 0.2 `git init`, first commit, push to a GitHub repo, add teammates (N). *Pushed to https://github.com/nandithabharath31-cell/SettleIn_0.1 (private); teammates still to be added*
 - [ ] 0.3 Get a free Gemini API key from Google AI Studio (S)
 - [ ] 0.4 Backend skeleton: FastAPI "hello" route running at `localhost:8000/docs` (A)
 - [ ] 0.5 Frontend calls the backend once (prove they talk to each other) (N + A)
@@ -71,3 +71,4 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 | 2026-10-16 | Docs cleanup | README now covers Supabase (tech stack, architecture, what's stored where, all 3 `.env` keys, SQL setup) and notes that the backend arrives in 0.4. Replaced the Vite boilerplate `Frontend/README.md` with a SettleIn one. | N |
 | 2026-10-16 | 0.0 | Walked through the frontend; added file and component comments; tab title → SettleIn; fixed "Part 9" → "step 1.1". Lint and build pass. Doc: `appdocs/0.0-frontend-walkthrough.md` | N |
 | 2026-10-16 | 0.1 (partly) | Frontend runs on N's laptop (Node v24.21.0): `npm install` gave 0 vulnerabilities, dev server works. Teammates check after 0.2. Doc: `appdocs/0.1-run-frontend.md` | N |
+| 2026-10-16 | 0.2 (partly) | `git init`, first commit `04fa7ca`, private GitHub repo `SettleIn_0.1` created and pushed. Teammates still to be added. Doc: `appdocs/0.2-git-github.md` | N |

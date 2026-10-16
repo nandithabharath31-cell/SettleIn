@@ -84,6 +84,8 @@ The Supabase secret key gives full access to the database, so it only ever goes 
 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): build checklist and progress log
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): every promise in the pitch deck and which step builds it
+- [docs/DECISIONS.md](docs/DECISIONS.md): design decisions and why we made them
 - [docs/appdocs/](docs/appdocs/): one explainer per completed step
 - [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md): pre-hackathon data collection tasks
 

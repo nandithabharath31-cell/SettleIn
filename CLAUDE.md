@@ -19,6 +19,20 @@ The team lead is a **first-semester student and a beginner** (basic Python, HTML
 - Prefer simple, readable code over clever code. No new libraries unless clearly needed. Explain why if you add one.
 - After finishing a step, tick it off in `docs/PLAN.md` and add a line to its progress log.
 
+## Design checks: required before every step
+
+The team lead can't be expected to spot design gaps. Catching them early is Claude's job.
+- **Source of truth:** `docs/REQUIREMENTS.md` lists every promise in the pitch deck (slides + speaker notes) and the step that delivers it. Before starting a step, read the rows it touches.
+- **Before building anything hard to change** (database tables, API routes, how users are identified, data flow), first show a short design note and wait for a yes:
+  1. which requirements (IDs) this step touches, and any it can't keep
+  2. the main decision, the options and a recommendation
+  3. **what it means for later**: does a future feature (e.g. college-email login) force a redesign? Prefer designs where it's additive
+  4. what is deliberately left out
+- Record every decision in `docs/DECISIONS.md` (choice, why, rejected option, later impact). Don't build on an open decision.
+- If the deck, PLAN.md and REQUIREMENTS.md disagree, stop and ask; never silently pick one.
+- Small steps (styling, layout, copy) don't need a design note.
+- After a step, update the requirement statuses it changed in `docs/REQUIREMENTS.md`.
+
 ## Documentation: required after every step
 
 Write one Markdown file per completed step in `docs/appdocs/`, named after the step number, for example `0.4-backend-skeleton.md`. Use the matching template in `docs/appdocs/README.md` (A for code steps, B for setup steps like accounts, Supabase dashboard, running and hosting) and add the step to the index there. Never write real keys or passwords into docs. Each doc covers the goal, what was done, every file created or changed and why, the new concepts explained simply, how to run and test it, and any problems hit along the way. Write so a teammate who missed the step can understand it and explain it to a judge.
@@ -96,8 +110,10 @@ Backend/
   main.py      # FastAPI app, CORS settings and routes (GET /, GET /health so far)
   db/          # schema.sql, seed.sql
 docs/
-  PLAN.md      # build checklist + progress log
-  appdocs/     # one doc per completed step
+  PLAN.md          # build checklist + progress log
+  REQUIREMENTS.md  # every pitch-deck promise -> which step builds it
+  DECISIONS.md     # design decisions (decided + open)
+  appdocs/         # one doc per completed step
 ```
 
 Navigation currently works through `activePage` state in `App.jsx`, with page names like `"First 7 Days"`. When a feature page is built, add a component in `src/pages/` and render it from `App.jsx` instead of the `FeaturePreview` placeholder.

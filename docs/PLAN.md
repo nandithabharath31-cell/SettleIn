@@ -4,6 +4,10 @@ Tick `[x]` as each step is done. Each step is small, and you test it before movi
 After each step, write its doc in `docs/appdocs/` (see the template there).
 Order = **easiest and most visible first**, so you have something to demo at every point.
 
+Before each step, check it against [REQUIREMENTS.md](REQUIREMENTS.md) (every pitch-deck promise) and [DECISIONS.md](DECISIONS.md) (design choices). Don't build on an open decision.
+
+> ⏸️ **On hold (2026-10-16):** the pitch-deck audit found promises missing from this plan (SRN sign-in, Contribute tab, tip voting rules, buddy rules, Emergency Card extras…). The steps below will be revised once the open decisions D-1 to D-16 in DECISIONS.md are made. Step 0.7 waits for that.
+
 Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (backend), **S** = Samaira (AI), **C** = Chag (maps & data), **AA** = Anushka (UI).
 
 ---
@@ -17,7 +21,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [x] 0.4 Backend skeleton: FastAPI "hello" route running at `localhost:8000/docs` (A)
 - [x] 0.5 Frontend calls the backend once (prove they talk to each other) (N + A)
 - [x] 0.6 Create the Supabase project, save keys in `Backend/.env` (A)
-- [ ] 0.7 Design the database: `schema.sql` with tables `tips`, `tip_confirmations`, `buddies`, `buddy_requests`, `messages` (A + N)
+- [ ] 0.7 *(draft `schema.sql` written, NOT run; waiting on decisions D-1 to D-16)* Design the database: `schema.sql` with tables `tips`, `tip_confirmations`, `buddies`, `buddy_requests`, `messages` (A + N)
 - [ ] 0.8 Backend reads from Supabase once (`GET /health/db`) (A)
 
 ## Phase 1: Frontend features (local data, quick wins)
@@ -75,3 +79,4 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 | 2026-10-16 | 0.4 | FastAPI backend skeleton: `.venv`, `requirements.txt` (fastapi, uvicorn), `GET /` returns a hello JSON, `/docs` works. Doc: `appdocs/0.4-backend-skeleton.md` | N (for A) |
 | 2026-10-16 | 0.5 | CORS in `main.py`, `GET /health`, new `src/api.js` with `checkBackend()`, "Backend online/offline" indicator in the top bar. Doc: `appdocs/0.5-frontend-calls-backend.md` | N + A |
 | 2026-10-16 | 0.6 | Supabase project `settlein` created (Mumbai, free). URL + secret key in `Backend/.env` (tested: 200 OK). Added `Backend/.env.example` and a `.gitignore` exception for it. Doc: `appdocs/0.6-supabase-project.md` | A + N |
+| 2026-10-16 | 0.7 (paused) | Draft `schema.sql` used typed names as identity, which can't keep slide 14's rules. Paused before running it. Audited the whole pitch deck (slides + speaker notes) → new `REQUIREMENTS.md` and `DECISIONS.md` (16 open decisions); added a "Design checks" rule to CLAUDE.md. | N |

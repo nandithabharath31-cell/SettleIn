@@ -9,6 +9,7 @@ One document per completed build step. Read them in order to see how the app was
 | 0.0 | [Frontend walkthrough](0.0-frontend-walkthrough.md) | How the React frontend is built (components, props, state, page switching); comments added |
 | 0.1 | [Run the frontend](0.1-run-frontend.md) | Installing Node, `npm install`, `npm run dev`, ports; teammate checklist |
 | 0.2 | [Git and GitHub](0.2-git-github.md) | First commit, private GitHub repo, push, daily git workflow, adding teammates |
+| 0.4 | [Backend skeleton](0.4-backend-skeleton.md) | FastAPI + Uvicorn, virtual environment, `requirements.txt`, first route `GET /`, the `/docs` page |
 
 ---
 

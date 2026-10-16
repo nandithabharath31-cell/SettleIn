@@ -55,8 +55,7 @@ Open http://localhost:5173
 
 **Backend**
 
-> 🚧 The backend is still being built. `requirements.txt` and the FastAPI app arrive in step 0.4 (see [docs/PLAN.md](docs/PLAN.md)). Until then, the commands below won't work yet.
-
+(needs Python 3.10+; we use 3.13)
 ```
 cd Backend
 python -m venv .venv
@@ -65,6 +64,8 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
+
+> 🚧 The backend is a skeleton for now (one test route, `GET /`). Database and AI routes are added in later steps (see [docs/PLAN.md](docs/PLAN.md)).
 
 **Secrets:** create `Backend/.env` with these three lines. Never commit this file; it's already in `.gitignore`.
 ```

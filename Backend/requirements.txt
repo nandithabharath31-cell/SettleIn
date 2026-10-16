@@ -1,0 +1,4 @@
+# Python libraries the SettleIn backend needs.
+# Install them all with: pip install -r requirements.txt
+fastapi==0.143.3   # web framework: lets us write API routes in Python
+uvicorn==0.54.0    # server that runs the FastAPI app on http://localhost:8000

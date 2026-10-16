@@ -11,6 +11,7 @@ One document per completed build step. Read them in order to see how the app was
 | 0.2 | [Git and GitHub](0.2-git-github.md) | First commit, private GitHub repo, push, daily git workflow, adding teammates |
 | 0.4 | [Backend skeleton](0.4-backend-skeleton.md) | FastAPI + Uvicorn, virtual environment, `requirements.txt`, first route `GET /`, the `/docs` page |
 | 0.5 | [Frontend calls the backend](0.5-frontend-calls-backend.md) | `fetch`, async/await, `useEffect`, CORS, `api.js`, `GET /health`, "Backend online" indicator |
+| 0.6 | [Supabase project](0.6-supabase-project.md) | Creating the `settlein` project, publishable vs secret keys, `.env` and `.env.example` |
 
 ---
 

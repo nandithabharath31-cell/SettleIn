@@ -69,13 +69,13 @@ Run the backend and the frontend in **two separate terminals**. When both are ru
 
 > 🚧 The backend is a skeleton for now (test routes `GET /` and `GET /health`). Database and AI routes are added in later steps (see [docs/PLAN.md](docs/PLAN.md)).
 
-**Secrets:** create `Backend/.env` with these three lines. Never commit this file; it's already in `.gitignore`.
+**Secrets:** in `Backend/`, copy `.env.example` to a new file named `.env` and fill in the values. Never commit `.env`; it's already in `.gitignore`.
 ```
-SUPABASE_URL=your_supabase_project_url
-SUPABASE_KEY=your_supabase_service_role_key
-GEMINI_API_KEY=your_gemini_key
+SUPABASE_URL=https://<project-id>.supabase.co
+SUPABASE_KEY=sb_secret_...        # Supabase secret key (legacy name: service_role)
+GEMINI_API_KEY=...
 ```
-The Supabase service role key gives full access to the database, so it only ever goes in the backend, never in the frontend.
+The Supabase secret key gives full access to the database, so it only ever goes in the backend, never in the frontend. Get the values from the Supabase dashboard or privately from a teammate (see [docs/appdocs/0.6-supabase-project.md](docs/appdocs/0.6-supabase-project.md)).
 
 **Database (Supabase)**
 1. Create a free project at https://supabase.com (step 0.6)

@@ -4,6 +4,8 @@ node_modules/
 # Environment variables and secrets
 .env
 .env.*
+# ...except the template, which has names only (no real values)
+!.env.example
 
 # Python virtual environments
 .venv/

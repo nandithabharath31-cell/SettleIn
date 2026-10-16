@@ -56,10 +56,10 @@ The frontend **never** talks to Supabase or Gemini directly. All data goes throu
 | Database | Supabase (PostgreSQL) via `supabase` Python client | Schema in `Backend/db/schema.sql`, seed data in `Backend/db/seed.sql` |
 | AI | Google Gemini Flash API | |
 
-`Backend/.env` holds:
+`Backend/.env` holds (template with names only: `Backend/.env.example`, which is committed):
 ```
-SUPABASE_URL=...
-SUPABASE_KEY=...        # service role key: backend only, never in frontend
+SUPABASE_URL=...        # https://<project-id>.supabase.co (project "settlein", Mumbai, free tier)
+SUPABASE_KEY=...        # Supabase secret key (sb_secret_..., legacy: service_role): backend only, never in frontend
 GEMINI_API_KEY=...
 ```
 

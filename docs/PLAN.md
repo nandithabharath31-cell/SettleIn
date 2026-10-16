@@ -16,7 +16,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [ ] 0.3 Get a free Gemini API key from Google AI Studio (S). *Waiting on Samaira; needed by step 2.4*
 - [x] 0.4 Backend skeleton: FastAPI "hello" route running at `localhost:8000/docs` (A)
 - [x] 0.5 Frontend calls the backend once (prove they talk to each other) (N + A)
-- [ ] 0.6 Create the Supabase project, save keys in `Backend/.env` (A)
+- [x] 0.6 Create the Supabase project, save keys in `Backend/.env` (A)
 - [ ] 0.7 Design the database: `schema.sql` with tables `tips`, `tip_confirmations`, `buddies`, `buddy_requests`, `messages` (A + N)
 - [ ] 0.8 Backend reads from Supabase once (`GET /health/db`) (A)
 
@@ -74,3 +74,4 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 | 2026-10-16 | 0.2 (partly) | `git init`, first commit `04fa7ca`, private GitHub repo `SettleIn_0.1` created and pushed. Teammates still to be added. Doc: `appdocs/0.2-git-github.md` | N |
 | 2026-10-16 | 0.4 | FastAPI backend skeleton: `.venv`, `requirements.txt` (fastapi, uvicorn), `GET /` returns a hello JSON, `/docs` works. Doc: `appdocs/0.4-backend-skeleton.md` | N (for A) |
 | 2026-10-16 | 0.5 | CORS in `main.py`, `GET /health`, new `src/api.js` with `checkBackend()`, "Backend online/offline" indicator in the top bar. Doc: `appdocs/0.5-frontend-calls-backend.md` | N + A |
+| 2026-10-16 | 0.6 | Supabase project `settlein` created (Mumbai, free). URL + secret key in `Backend/.env` (tested: 200 OK). Added `Backend/.env.example` and a `.gitignore` exception for it. Doc: `appdocs/0.6-supabase-project.md` | A + N |

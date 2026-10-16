@@ -49,6 +49,7 @@ Write one Markdown file per completed step in `docs/appdocs/`, named after the s
 - It's a **demo**: every feature should *work*, even if simplified. A working simple version beats a half-built complex one.
 - Emergency Card: **official numbers only, never AI-generated**. It is stored **locally in the frontend** (not Supabase) so it works offline and without login. Mark any unverified number with `TODO: verify`.
 - Ask SettleIn must answer **only from verified senior tips**, and say "no tip yet" instead of guessing.
+- **Accounts:** register with email + SRN + password, log in with email + password (Supabase Auth, called **only by the backend**). Senior vs fresher comes from the year in the SRN (`UG26` = fresher, older = senior). Every page except the Emergency Card needs login. Passwords live only in Supabase Auth, never in our tables. See D-1 and D-17 in `docs/DECISIONS.md`.
 - Never commit secrets. Keys go in `Backend/.env` (already gitignored).
 
 ## Architecture
@@ -58,7 +59,7 @@ React (Frontend)  --fetch-->  FastAPI (Backend)  --supabase-py-->  Supabase (Pos
                                      |
                                      +-->  Gemini API (for Ask SettleIn)
 ```
-The frontend **never** talks to Supabase or Gemini directly. All data goes through FastAPI.
+The frontend **never** talks to Supabase or Gemini directly. All data goes through FastAPI, including login: the backend calls Supabase Auth and gives the frontend a session token, which the frontend sends with every request so the backend knows who is asking.
 
 ## Tech stack (actual)
 
@@ -68,6 +69,7 @@ The frontend **never** talks to Supabase or Gemini directly. All data goes throu
 | Maps | react-leaflet + OpenStreetMap | Free, no API key |
 | Backend | Python + FastAPI | `Backend/` |
 | Database | Supabase (PostgreSQL) via `supabase` Python client | Schema in `Backend/db/schema.sql`, seed data in `Backend/db/seed.sql` |
+| Login | Supabase Auth (email + password), through the backend | SRN stored in our `students` table |
 | AI | Google Gemini Flash API | |
 
 `Backend/.env` holds (template with names only: `Backend/.env.example`, which is committed):
@@ -103,7 +105,7 @@ Database: paste `Backend/db/schema.sql`, then `Backend/db/seed.sql`, into the Su
 Frontend/src/
   App.jsx      # sidebar, dashboard, page switching (useState, not router yet)
   App.css      # all styles
-  data/        # local data: emergency.json (permanent), plan/places JSON (until moved to Supabase)
+  data/        # local data: emergency.json (permanent), plan.json (7-day plan); places come from the backend
   pages/       # one component per feature page
   api.js       # all fetch calls to the backend in one place (API_URL lives here)
 Backend/

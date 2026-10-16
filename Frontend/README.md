@@ -19,7 +19,7 @@ src/
   App.jsx      # sidebar, dashboard, and switching between pages
   App.css      # styles for the app
   index.css    # base styles for the whole page
-  data/        # (to add) local data such as emergency.json
+  data/        # (to add) local data: emergency.json, plan.json
   pages/       # (to add) one component per feature page
   api.js       # all calls to the backend in one place
 ```

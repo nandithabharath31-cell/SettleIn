@@ -320,7 +320,7 @@ function Dashboard({ onNavigate }) {
 }
 
 // FeaturePreview: a temporary placeholder for feature pages we haven't built yet.
-// As each feature is built (e.g. step 1.1 Emergency Card), App will show the
+// As each feature is built (e.g. step 2.1 Emergency Card), App will show the
 // real page component from src/pages/ instead of this.
 // Props:
 //   page: name of the page to show, e.g. "Student Map"
@@ -364,7 +364,7 @@ function FeaturePreview({ page, onNavigate }) {
 
         <p className="preview-note">
           This is an initial UI demonstration. We will verify and
-          implement the complete emergency information in step 1.1.
+          implement the complete emergency information in step 2.1.
         </p>
       </section>
     );

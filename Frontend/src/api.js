@@ -3,7 +3,7 @@
 // if the backend address or a route changes, we fix it in one place.
 // The frontend only ever talks to our backend, never to Supabase or Gemini.
 
-// Where the backend runs. (When we deploy in step 4.3, this changes.)
+// Where the backend runs. (When we deploy in step 5.2, this changes.)
 const API_URL = "http://localhost:8000";
 
 // checkBackend: asks the backend's GET /health route if it's running.

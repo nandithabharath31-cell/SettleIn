@@ -16,6 +16,8 @@ Built by **Team MOSAIC** (PES University) for **Mystara 2.0 — Open Innovation*
 | Belong | Senior Tips | Seniors post tips; 3 other seniors confirm before the AI can use them |
 | Belong | Hometown Buddy | Meet seniors and freshers from your home state through in-app chat |
 
+**Accounts:** students register with email, SRN and password. The year in the SRN tells the app who is a senior; seniors also get a **Contribute** tab to post and verify tips. Only the Emergency Card works without logging in.
+
 ## Tech stack
 | Part | Using |
 |------|-------|
@@ -23,6 +25,7 @@ Built by **Team MOSAIC** (PES University) for **Mystara 2.0 — Open Innovation*
 | Maps | React Leaflet + OpenStreetMap (free, no API key) |
 | Backend | FastAPI (Python) |
 | Database | Supabase (PostgreSQL) |
+| Login | Supabase Auth (email + password), through our backend |
 | AI | Google Gemini Flash |
 
 ## How the parts connect
@@ -34,8 +37,8 @@ React (Frontend)  --fetch-->  FastAPI (Backend)  --supabase-py-->  Supabase (Pos
 The frontend never talks to Supabase or Gemini directly. All data goes through the FastAPI backend, so the secret keys stay on the server.
 
 **What's stored where**
-- **Supabase:** senior tips and their confirmations, buddies, buddy requests, chat messages (later also the 7-day plan and map places)
-- **Frontend only:** the Emergency Card numbers, so they work offline and without login
+- **Supabase:** student accounts and profiles, senior tips and their votes, map places, buddy requests, chat messages
+- **Frontend only:** the Emergency Card numbers (so they work offline and without login) and the 7-day plan
 
 ## Run it locally
 
@@ -80,7 +83,7 @@ The Supabase secret key gives full access to the database, so it only ever goes 
 **Database (Supabase)**
 1. Create a free project at https://supabase.com (step 0.6)
 2. Open **SQL Editor** in the Supabase dashboard
-3. Paste and run `Backend/db/schema.sql` (creates the tables), then `Backend/db/seed.sql` (adds sample data). Both files are written in steps 0.7 and 2.1.
+3. Paste and run `Backend/db/schema.sql` (creates the tables), then `Backend/db/seed.sql` (adds sample data). Both files are written in steps 0.7 and 3.1.
 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): build checklist and progress log

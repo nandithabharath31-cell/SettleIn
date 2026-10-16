@@ -1,5 +1,5 @@
--- ⚠️ DRAFT, DO NOT RUN YET: being redesigned after the pitch-deck audit
--- (SRN identity, votes, places...). See docs/DECISIONS.md.
+-- ⚠️ OLD DRAFT, DO NOT RUN: will be replaced in step 0.7 with the new design
+-- (students linked to login accounts, tip_votes, places...). See docs/DECISIONS.md.
 --
 -- schema.sql: the database design for SettleIn (Supabase / PostgreSQL).
 -- It creates every table the backend uses. Run it once in the Supabase

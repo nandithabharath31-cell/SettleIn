@@ -6,6 +6,15 @@ What you collect tonight is what makes our demo feel **real** instead of fake. R
 **Please finish by: ______ (tonight)**
 **Questions? Message Nanditha.**
 
+> 🔄 **Updated 17 Oct.** If you already started your tab, please add these columns:
+> - **Tips:** new column `senior_srn`
+> - **Buddies:** new column `srn`, and `language` is now `languages` (you can list more than one); `type` and `year` removed (the app reads them from the SRN)
+> - **Places:** use the **8 categories** listed in Chag's task
+> - **Plan:** new column `for` (`all`, `hostel` or `pg`)
+> - **Emergency:** new row for the nearest hospital
+>
+> Why: the app now has real accounts (email + SRN + password), and a senior is recognised from the year in their SRN.
+
 ---
 
 ## Quick summary
@@ -48,6 +57,8 @@ GitHub is where our team's code is stored online, like Google Drive for code.
 
 ### Task 1: Create a Supabase account (10 min)
 
+> ✅ **Done (16 Oct):** the Supabase project `settlein` has been created (see `docs/appdocs/0.6-supabase-project.md`). Steps kept here for reference.
+
 Supabase is the online database where our app will store senior tips, buddies and chat messages.
 
 1. First create your GitHub account (see above)
@@ -73,9 +84,11 @@ These are the heart of our app. Our AI only answers from these tips.
 
 **Fill in the "Tips" tab:**
 
-| title | tip | category | senior_name | senior_year | branch |
-|-------|-----|----------|-------------|-------------|--------|
-| Cheapest printing | Xerox shop near Gate 2, ₹1/page, open till 9 PM. WhatsApp your file to them first so it's ready when you reach. | Print | Anjali | 3 | CSE |
+| title | tip | category | senior_name | senior_srn | senior_year | branch |
+|-------|-----|----------|-------------|------------|-------------|--------|
+| Cheapest printing | Xerox shop near Gate 2, ₹1/page, open till 9 PM. WhatsApp your file to them first so it's ready when you reach. | Print | Anjali | PES1UG24CS101 | 3 | CSE |
+
+**About `senior_srn`:** the app decides who is a senior from the year in the SRN (`UG24` = joined 2024). Ask the senior if you may use their SRN. If not, make up a **realistic demo SRN** with the right year (e.g. `PES1UG24CS9xx`), and note "demo" next to it.
 
 **Rules (these come from our pitch):**
 - ❌ No phone numbers, links or UPI IDs inside tips
@@ -123,12 +136,15 @@ For the **Hometown Buddy** feature. Collect **8–10 profiles** (seniors + fresh
 
 **Fill in the "Buddies" tab:**
 
-| name | type | year | branch | home_state | language | short_intro |
-|------|------|------|--------|------------|----------|-------------|
-| Anjali | senior | 3 | CSE | Kerala | Malayalam | Happy to help with hostel and food tips! |
-| Rahul | fresher | 1 | ECE | Kerala | Malayalam | Just arrived, looking for friends from home |
+| name | srn | branch | home_state | languages | short_intro |
+|------|-----|--------|------------|-----------|-------------|
+| Anjali | PES1UG24CS101 | CSE | Kerala | Malayalam, English | Happy to help with hostel and food tips! |
+| Rahul | PES1UG26EC045 | ECE | Kerala | Malayalam, Hindi | Just arrived, looking for friends from home |
 
-Try to have at least **2 states with both a senior and a fresher** (e.g. Kerala, Andhra Pradesh, Bihar), so the demo shows matches.
+- **srn:** senior or fresher is read from the year in the SRN (`UG26` = fresher, `UG25` or earlier = senior). Use realistic demo SRNs if people prefer not to share theirs.
+- **languages:** list every language they speak, separated by commas. Matching gives points for each shared language.
+
+Try to have at least **2 states with both a senior and a fresher** (e.g. Kerala, Andhra Pradesh, Bihar), so the demo shows matches. Matching also works across states if people share a language.
 
 ---
 
@@ -138,12 +154,15 @@ Try to have at least **2 states with both a senior and a fresher** (e.g. Kerala,
 
 These will appear as pins on our **Student Map**.
 
-**What to collect:** about 3 places in each category:
-- 🍛 **Food**: mess, cheap restaurants, juice shops
-- 🖨️ **Print**: xerox and printing shops
+**What to collect:** about 15 places in total, at least 1–2 in each of these **8 categories** (use these exact names in the `category` column):
+- 🍛 **Food & mess**: mess, cheap restaurants, juice shops
+- 🖨️ **Print & xerox**: xerox and printing shops
+- 🏧 **ATM & bank**: ATMs, bank branches
 - 💊 **Health**: pharmacy, clinic, hospital
-- 🚇 **Metro / Bus**: nearest metro station, bus stops
-- ✏️ **Other**: stationery, ATM, laundry, mobile/SIM shop
+- 🛒 **Daily needs**: stationery, grocery, mobile/SIM shop
+- 👕 **Laundry**: laundry and ironing
+- 🚇 **Metro & bus**: nearest metro station(s), bus stops
+- 🛡️ **Safety**: police station, campus security office
 
 **How to get the location (latitude, longitude):**
 
@@ -164,7 +183,7 @@ These will appear as pins on our **Student Map**.
 
 | name | category | latitude | longitude | timings | walk_time | senior_tip |
 |------|----------|----------|-----------|---------|-----------|------------|
-| Sri Sai Xerox | Print | 12.9345 | 77.5352 | 8 AM – 9 PM | 5 min | Colour print ₹10, ask for student rate |
+| Sri Sai Xerox | Print & xerox | 12.9345 | 77.5352 | 8 AM – 9 PM | 5 min | Colour print ₹10, ask for student rate |
 
 (Example numbers only. Use the real ones!)
 
@@ -190,10 +209,13 @@ This becomes the day-by-day checklist for a fresher. Think: *"What should a fres
 
 **Fill in the "Plan" tab:**
 
-| day | day_title | task | where_to_go | what_to_carry | senior_tip |
-|-----|-----------|------|-------------|---------------|------------|
-| 1 | Arrive & settle | Get a SIM card | Mobile shop near Gate 1 | Aadhaar + 1 photo | Jio works best inside hostel |
-| 1 | Arrive & settle | Find your mess | Hostel block A | Mess card | Lunch is best before 12:30, it gets crowded after |
+| day | day_title | task | where_to_go | what_to_carry | senior_tip | for |
+|-----|-----------|------|-------------|---------------|------------|-----|
+| 1 | Arrive & settle | Get a SIM card | Mobile shop near Gate 1 | Aadhaar + 1 photo | Jio works best inside hostel | all |
+| 1 | Arrive & settle | Find your mess | Hostel block A | Mess card | Lunch is best before 12:30, it gets crowded after | hostel |
+| 1 | Arrive & settle | Save your PG owner's number | Your PG | Phone | Ask about water and power timings on day 1 | pg |
+
+**About `for`:** the plan is personalised. Write `all` for tasks everyone does, `hostel` for hostel-only tasks, and `pg` for tasks only students in a PG need.
 
 **Bonus (if you have time):** Open our app's design on Nanditha's laptop or in screenshots and note anything that looks off or confusing. You're our UI eye! 👀
 
@@ -220,6 +242,7 @@ This becomes the day-by-day checklist for a fresher. Think: *"What should a fres
 | Campus security | | | |
 | Hostel warden | | | |
 | Health centre | | | |
+| Nearest hospital | | | |
 | Anti-ragging helpline | | | |
 
 ### Task 3: Create and share the Google Sheet (10 min)

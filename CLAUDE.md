@@ -48,7 +48,7 @@ Write one Markdown file per completed step in `docs/appdocs/`, named after the s
 
 - It's a **demo**: every feature should *work*, even if simplified. A working simple version beats a half-built complex one.
 - Emergency Card: **official numbers only, never AI-generated**. It is stored **locally in the frontend** (not Supabase) so it works offline and without login. Mark any unverified number with `TODO: verify`.
-- Ask SettleIn must answer **only from verified senior tips**, and say "no tip yet" instead of guessing.
+- Ask SettleIn must answer **only from verified senior tips**, and say "no tip yet" instead of guessing (without calling Gemini). Emergency questions show the Emergency Card instead of an AI answer, and if Gemini fails the chat lists the matching tips (D-10).
 - **Accounts:** register with email + SRN + password, log in with email + password (Supabase Auth, called **only by the backend**). Senior vs fresher comes from the year in the SRN (`UG26` = fresher, older = senior). Every page except the Emergency Card needs login. Passwords live only in Supabase Auth, never in our tables. See D-1 and D-17 in `docs/DECISIONS.md`.
 - Never commit secrets. Keys go in `Backend/.env` (already gitignored).
 

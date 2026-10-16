@@ -36,7 +36,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 ## Phase 2: Quick visible features
 
 - [ ] 2.1 **Emergency Card** page: 112, 108, campus security, warden/PG owner, health centre, nearest hospital, anti-ragging. Tap to call. Opens without login. `src/data/emergency.json`, local permanently (EM-1–4) (N; C verifies numbers)
-- [ ] 2.2 **Emergency Card extras**: 3 personal contacts (saved in the browser), 4 what-to-do cards, **Share my location** *(waiting on D-11)* (EM-5–7) (N, *proposed*)
+- [ ] 2.2 **Emergency Card extras**: 3 personal contacts (saved in the browser), 4 what-to-do cards (medical, lost phone/wallet, ragging/harassment, unsafe at night), **Share my location** (one-time location → WhatsApp with a Google Maps link) (EM-5–7, D-11) (N, *proposed*)
 - [ ] 2.3 **First 7 Days** page: Day 1–7 tasks from `src/data/plan.json`, each marked `all` / `hostel` / `pg` and filtered by onboarding. Checkboxes saved in `localStorage`. Each task shows where to go, what to carry and a senior tip (PL-1, PL-2, PL-4, D-13) (N + AA)
 - [ ] 2.4 **Places in Supabase**: seed ~15 places across the 8 categories (including metro stations and bus stops) + `GET /places` (D-7, D-12) (A + C, *proposed*)
 - [ ] 2.5 **Student Map** page: react-leaflet map centred on PES RR campus, places from `GET /places`, 8 category filters, walking time + senior tip, **Directions** button (Google Maps link) (MP-1–5) (C)
@@ -50,8 +50,8 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [ ] 3.2 **Senior Tips** API: `GET /tips` (with Verified / May be outdated, hidden tips left out), `POST /tips` (seniors only, optional place), `PUT /tips/{id}` (own tips only; resets votes), `POST /tips/{id}/vote` (True / Not true / Outdated for seniors, Report for anyone; one vote each, never your own) (ST-1, ST-5–10, D-4, D-5) (A)
 - [ ] 3.3 **Senior Tips** page (everyone): list with "Verified" and "May be outdated" badges, senior's name + year, "Student experience, not official advice" line, Report button (ST-2, ST-11) (N)
 - [ ] 3.4 **Contribute** tab (seniors): Add tip (category, optional place), Help verify list (True / Not true / Outdated), My tips (edit) (ST-3, ST-6, ST-8) (N, *proposed*)
-- [ ] 3.5 **Ask SettleIn** API: `POST /ask` → only verified, recent tips → Gemini → answer + sources. No matching tip means "No senior tip yet". Details *(waiting on D-10)*: emergency check, keyword-to-category list, top 6 tips, "Show on map", no-AI fallback (AI-1–7) (S + A)
-- [ ] 3.6 **Ask SettleIn** chat page: suggested questions, answer with its source tips (AI-4, AI-8) (N)
+- [ ] 3.5 **Ask SettleIn** API: `POST /ask` → only verified, recent tips → Gemini → answer + sources. All 8 parts of D-10: emergency check → keyword-to-category matching → "No senior tip yet" without calling AI → top 6 tips → strict Gemini instruction → sources → "Show on map" → no-AI fallback (AI-1–7) (S + A)
+- [ ] 3.6 **Ask SettleIn** chat page: suggested questions, answer with its source tips, "Show on map" button, "Open Emergency Card" button for emergency questions (AI-4–6, AI-8) (N)
 - [ ] 3.7 Write `docs/API.md`, the list of all backend routes (A)
 
 **Checkpoint:** 5 of 6 features, including the AI.
@@ -96,3 +96,4 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 | 2026-10-16 | 0.6 | Supabase project `settlein` created (Mumbai, free). URL + secret key in `Backend/.env` (tested: 200 OK). Added `Backend/.env.example` and a `.gitignore` exception for it. Doc: `appdocs/0.6-supabase-project.md` | A + N |
 | 2026-10-16 | 0.7 (paused) | Draft `schema.sql` used typed names as identity, which can't keep slide 14's rules. Paused before running it. Audited the whole pitch deck (slides + speaker notes) → new `REQUIREMENTS.md` and `DECISIONS.md` (16 open decisions); added a "Design checks" rule to CLAUDE.md. | N |
 | 2026-10-17 | Plan revision | Decisions D-1 to D-16 made (D-10, D-11 waiting on clarification; D-17 login details proposed). Plan rebuilt: new Phase 1 "Accounts" (register/login with email + SRN + password, onboarding, fresher/senior view); places in Supabase early; deck rules for tips, buddies and Emergency Card added; new step 5.4 to update the deck; new cut order. REQUIREMENTS, TEAM_TASKS, CLAUDE.md, README updated. | N |
+| 2026-10-17 | Decisions | D-10 (all 8 parts of Ask SettleIn), D-11 (Emergency Card extras incl. Share my location) and D-17 (login details) agreed. No open decisions left; steps 2.2, 3.5, 3.6 updated. | N |

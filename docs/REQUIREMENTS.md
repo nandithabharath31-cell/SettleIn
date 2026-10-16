@@ -5,7 +5,7 @@ This is the checklist we design against: **before each step, check the rows it t
 If a design can't keep a promise here, raise it before building, and record the choice in [DECISIONS.md](DECISIONS.md).
 
 Source: `docs/SettleIn by MOSAIC– Mystara 2.0 .pptx`. "S8n" means slide 8, speaker notes.
-Audit: 2026-10-16. Updated with decisions: 2026-10-17.
+Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided).
 
 **Status key**
 - ✅ Planned: a step in [PLAN.md](PLAN.md) builds it (step number shown)
@@ -25,7 +25,7 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17.
 | ID-4 | First week is **personalised** | S9; D-13 | ✅ 2.3 |
 | ID-5 | Only **college emails** (`@pes.edu`) can register | S11 (Next), S14n | 🔜 (any email for now, D-1) |
 | ID-6 | Emergency Card opens **before** logging in | S5, S8, S8n | ✅ 2.1 |
-| ID-7 | All other pages need login; no confirmation email; stay logged in until logout | D-17 | ❓ D-17 (proposed) |
+| ID-7 | All other pages need login; no confirmation email; stay logged in until logout | D-17 | ✅ 1.2 (D-17) |
 
 ## 2. Senior Tips (and the Contribute tab)
 | ID | Requirement | Source | Status |
@@ -50,12 +50,12 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17.
 | ID | Requirement | Source | Status |
 |----|-------------|--------|--------|
 | AI-1 | Answers **only** from verified, **recent** tips; says it doesn't know yet if none match | S5, S6, S7n | ✅ 3.5 |
-| AI-2 | Matching: database search + keyword-to-category list (print, xerox, photocopy → Print) | S7n | ❓ D-10 |
-| AI-3 | Top **6** tips sent to Gemini with the rule "answer only from these tips" | S7n | ❓ D-10 |
-| AI-4 | Answer shows **which tips** it used ("Verified by 12 seniors") | S7, S7n | ❓ D-10 (3.5, 3.6) |
-| AI-5 | Follow-up chips, e.g. **Show on map** | S7, S7n | ❓ D-10 |
-| AI-6 | Emergency questions show the **Emergency Card** instead | S7n | ❓ D-10 |
-| AI-7 | **No-AI fallback**: if Gemini fails, list the matching tips | S7n, S10n | ❓ D-10 |
+| AI-2 | Matching: database search + keyword-to-category list (print, xerox, photocopy → Print) | S7n | ✅ 3.5 (D-10) |
+| AI-3 | Top **6** tips sent to Gemini with the rule "answer only from these tips" | S7n | ✅ 3.5 (D-10) |
+| AI-4 | Answer shows **which tips** it used ("Verified by 12 seniors") | S7, S7n | ✅ 3.5, 3.6 (D-10) |
+| AI-5 | Follow-up chips, e.g. **Show on map** | S7, S7n | ✅ 3.5 (D-10) |
+| AI-6 | Emergency questions show the **Emergency Card** instead | S7n | ✅ 3.5, 3.6 (D-10) |
+| AI-7 | **No-AI fallback**: if Gemini fails, list the matching tips | S7n, S10n | ✅ 3.5 (D-10) |
 | AI-8 | Suggested questions | (plan) | ✅ 3.6 |
 
 ## 4. First 7 Days Plan
@@ -84,7 +84,7 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17.
 | EM-3 | **Nearest hospital** | S8n | ✅ 2.1 |
 | EM-4 | Official numbers only, checked by the team; never AI or tips | S8, S8n | ✅ 2.1 |
 | EM-5 | Up to **3 personal contacts** saved on the phone | S8n | ✅ 2.2 |
-| EM-6 | **Share my location**: opens WhatsApp with a Google Maps link | S8, S8n | ❓ D-11 (2.2) |
+| EM-6 | **Share my location**: opens WhatsApp with a Google Maps link | S8, S8n | ✅ 2.2 (D-11) |
 | EM-7 | **What-to-do cards**: medical, lost phone/wallet, ragging/harassment, unsafe at night | S8n | ✅ 2.2 |
 | EM-8 | Live location SOS | S11 (Later) | 🔜 |
 

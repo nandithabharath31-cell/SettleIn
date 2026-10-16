@@ -36,10 +36,15 @@ Requirement IDs (ST-7, BD-2…) refer to [REQUIREMENTS.md](REQUIREMENTS.md); ste
 | D-14 | **Data amounts stay as in TEAM_TASKS**: ~20 tips, ~15 places (spread over the 8 categories), 3–4 plan tasks per day. Sheet columns get small updates (SRN, languages, `for`, 8 categories) | Realistic for the time we have | Deck's 50 tips / 40 places / 25 tasks | ⚠️ Reword the slide 11 note (step 5.4) |
 | D-15 | Demo shows **three** seniors confirming a tip (3 demo senior accounts, quick log out / log in), not two | The rule needs 3 confirmations | Changing the rule | ⚠️ Fix slide 11 note wording (step 5.4) |
 | D-16 | **Owners stay as in PLAN.md** | Team lead's decision | Slide 2 notes' split | New steps get a proposed owner, changeable any time |
+| D-10 | Ask SettleIn uses **all 8 parts** described below: emergency check, keyword-to-category matching, "no tip yet" without calling AI, top 6 tips, strict Gemini instruction, sources shown, "Show on map", no-AI fallback (decided 2026-10-17) | Keeps every AI promise in the deck; the fallback and "no tip yet" make the demo safe if Gemini fails | Gemini-only answer | "Show on map" (part 7) is the first to cut if short of time |
+| D-11 | Emergency Card extras, all built: nearest hospital, 3 personal contacts in the browser, 4 what-to-do cards, **Share my location** (one-time location → WhatsApp link, never sent to our server) (decided 2026-10-17) | Matches slide 8; frontend-only, no new library | Leaving extras out | Live location SOS stays "Later" |
+| D-17 | Login details, as in the table below: all pages except the Emergency Card need login; no confirmation email; no "forgot password" in the MVP; stay logged in until logout; SRN in PES format and unique; passwords only in Supabase Auth (decided 2026-10-17) | Demo-safe and simple | Email confirmation, password reset by email | Adding email confirmation or reset later is a Supabase setting plus one page |
 
 ---
 
-## Open
+## Details of D-10, D-11 and D-17
+
+There are no open decisions right now. New ones go in a section "## Open" here.
 
 ### D-10 Ask SettleIn: how an answer is made (AI-2 to AI-7)
 **What happens when a fresher asks "Where can I print near campus?":**
@@ -55,9 +60,7 @@ Requirement IDs (ST-7, BD-2…) refer to [REQUIREMENTS.md](REQUIREMENTS.md); ste
 | 7 | **"Show on map" button** when a used tip is linked to a place (D-7) | Turns an answer into action (slide 7 mockup) |
 | 8 | **If Gemini fails** (no key, slow, rate limit), show the matching tips themselves: "Here's what seniors say:" | The chat still works without AI (slide 10 notes) |
 
-- **Rec:** Build all 8. Steps 1, 3, 6 and 8 are small and make the demo much safer.
-- **If time runs short**, the "Show on map" button (7) can be cut first.
-- **Your call:** keep all 8, or drop some?
+- **Decided:** build all 8. If time runs short, the "Show on map" button (7) is cut first.
 
 ### D-11 Emergency Card: how "Share my location" works (EM-6)
 1. The student taps **Share my location**.
@@ -76,11 +79,10 @@ The other extras are simple:
 - **3 personal contacts:** typed in and saved only in that browser.
 - **4 what-to-do cards:** short fixed text.
 
-- **Rec:** Build all four extras. Share my location is about 30 lines of code and uses no new library.
-- **Your call:** keep "Share my location"?
+- **Decided:** build all four extras. Share my location is about 30 lines of code and uses no new library.
 
 ### D-17 Login details (follow-ups from D-1)
-| Question | Rec | Why |
+| Question | Decided | Why |
 |----------|-----|-----|
 | Which pages need login? | **Everything except the Emergency Card**. Before login you see Login/Register and the red Emergency button | One simple rule; the plan, map and chat need the onboarding answers anyway |
 | Confirmation email after registering? | **No**: the account works immediately | Supabase's free email sending allows only a few emails per hour; a demo must not depend on email |

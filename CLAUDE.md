@@ -1,0 +1,103 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project
+
+**SettleIn** by Team MOSAIC (PES University) is an AI companion that helps college freshers in Bengaluru settle in. It's being built for the **Mystara 2.0 hackathon (Open Innovation track)** as a 24-hour MVP. Pitch deck: `docs/SettleIn by MOSAIC– Mystara 2.0 .pptx`. Build plan and progress: `docs/PLAN.md`.
+
+Three pillars, six features:
+- **Settle**: First 7 Days plan, Student Map
+- **Solve**: Ask SettleIn (AI chat), Emergency Card
+- **Belong**: Senior Tips, Hometown Buddy
+
+## Who you are working with
+
+The team lead is a **first-semester student and a beginner** (basic Python, HTML, CSS, JS, C/C++). Work accordingly:
+- Go **one small step at a time**. After each step, tell them how to run and check it before moving on.
+- Explain new concepts (React state, props, API, fetch, FastAPI routes, SQL tables) in plain language, briefly, the first time they appear.
+- Prefer simple, readable code over clever code. No new libraries unless clearly needed. Explain why if you add one.
+- After finishing a step, tick it off in `docs/PLAN.md` and add a line to its progress log.
+
+## Documentation: required after every step
+
+Write one Markdown file per completed step in `docs/appdocs/`, named after the step number, for example `0.4-backend-skeleton.md`. Use the matching template in `docs/appdocs/README.md` (A for code steps, B for setup steps like accounts, Supabase dashboard, running and hosting) and add the step to the index there. Never write real keys or passwords into docs. Each doc covers the goal, what was done, every file created or changed and why, the new concepts explained simply, how to run and test it, and any problems hit along the way. Write so a teammate who missed the step can understand it and explain it to a judge.
+
+## Code comments
+
+- **Every file** starts with a header comment saying what the file is for and how it fits into the app.
+- **Every function/component/route** has a comment saying what it does, what it takes in, and what it returns or shows.
+- **Line comments** go where a new concept appears (`useState`, `useEffect`, `fetch`, `async/await`, a SQL query, a Supabase call), explaining *why* and not just *what*.
+- Don't comment obvious lines. The code must stay readable when shown to judges.
+
+## Hackathon scope rules
+
+- It's a **demo**: every feature should *work*, even if simplified. A working simple version beats a half-built complex one.
+- Emergency Card: **official numbers only, never AI-generated**. It is stored **locally in the frontend** (not Supabase) so it works offline and without login. Mark any unverified number with `TODO: verify`.
+- Ask SettleIn must answer **only from verified senior tips**, and say "no tip yet" instead of guessing.
+- Never commit secrets. Keys go in `Backend/.env` (already gitignored).
+
+## Architecture
+
+```
+React (Frontend)  --fetch-->  FastAPI (Backend)  --supabase-py-->  Supabase (PostgreSQL)
+                                     |
+                                     +-->  Gemini API (for Ask SettleIn)
+```
+The frontend **never** talks to Supabase or Gemini directly. All data goes through FastAPI.
+
+## Tech stack (actual)
+
+| Part | Using | Note |
+|------|-------|------|
+| Frontend | React 19 + Vite, plain CSS (`App.css`) | Slides mention Tailwind/shadcn; we skip them to save time |
+| Maps | react-leaflet + OpenStreetMap | Free, no API key |
+| Backend | Python + FastAPI | `Backend/` |
+| Database | Supabase (PostgreSQL) via `supabase` Python client | Schema in `Backend/db/schema.sql`, seed data in `Backend/db/seed.sql` |
+| AI | Google Gemini Flash API | |
+
+`Backend/.env` holds:
+```
+SUPABASE_URL=...
+SUPABASE_KEY=...        # service role key: backend only, never in frontend
+GEMINI_API_KEY=...
+```
+
+## Commands
+
+Frontend (from `Frontend/`):
+```
+npm install      # first time only
+npm run dev      # start dev server -> http://localhost:5173
+npm run lint
+npm run build
+```
+
+Backend (from `Backend/`):
+```
+python -m venv .venv
+.venv\Scripts\activate                 # Windows
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000  # API -> http://localhost:8000/docs
+```
+
+Database: paste `Backend/db/schema.sql`, then `Backend/db/seed.sql`, into the Supabase SQL Editor.
+
+## Structure
+
+```
+Frontend/src/
+  App.jsx      # sidebar, dashboard, page switching (useState, not router yet)
+  App.css      # all styles
+  data/        # local data: emergency.json (permanent), plan/places JSON (until moved to Supabase)
+  pages/       # one component per feature page
+  api.js       # (to add) all fetch calls to the backend in one place
+Backend/
+  main.py      # FastAPI app and routes
+  db/          # schema.sql, seed.sql
+docs/
+  PLAN.md      # build checklist + progress log
+  appdocs/     # one doc per completed step
+```
+
+Navigation currently works through `activePage` state in `App.jsx`, with page names like `"First 7 Days"`. When a feature page is built, add a component in `src/pages/` and render it from `App.jsx` instead of the `FeaturePreview` placeholder.

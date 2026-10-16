@@ -65,7 +65,9 @@ uvicorn main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
 
-> 🚧 The backend is a skeleton for now (one test route, `GET /`). Database and AI routes are added in later steps (see [docs/PLAN.md](docs/PLAN.md)).
+Run the backend and the frontend in **two separate terminals**. When both are running, the app's top bar shows a green **Backend online** dot.
+
+> 🚧 The backend is a skeleton for now (test routes `GET /` and `GET /health`). Database and AI routes are added in later steps (see [docs/PLAN.md](docs/PLAN.md)).
 
 **Secrets:** create `Backend/.env` with these three lines. Never commit this file; it's already in `.gitignore`.
 ```

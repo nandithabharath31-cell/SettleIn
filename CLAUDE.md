@@ -91,9 +91,9 @@ Frontend/src/
   App.css      # all styles
   data/        # local data: emergency.json (permanent), plan/places JSON (until moved to Supabase)
   pages/       # one component per feature page
-  api.js       # (to add) all fetch calls to the backend in one place
+  api.js       # all fetch calls to the backend in one place (API_URL lives here)
 Backend/
-  main.py      # FastAPI app and routes
+  main.py      # FastAPI app, CORS settings and routes (GET /, GET /health so far)
   db/          # schema.sql, seed.sql
 docs/
   PLAN.md      # build checklist + progress log

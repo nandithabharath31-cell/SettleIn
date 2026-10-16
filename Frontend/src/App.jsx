@@ -6,7 +6,10 @@
 
 // useState is a React "hook": it lets a component remember a value
 // (like which page is open) and redraw itself when that value changes.
-import { useState } from "react";
+// useEffect is a hook for running code after the component appears on screen,
+// e.g. asking the backend for data.
+import { useEffect, useState } from "react";
+import { checkBackend } from "./api";
 import "./App.css";
 
 // The links shown in the sidebar. Each name must match a page name used below.
@@ -415,13 +418,24 @@ function FeaturePreview({ page, onNavigate }) {
 }
 
 // App: the top-level component that holds everything together.
-// Takes no props. Remembers which page is open and shows the sidebar,
-// top bar, the current page and the footer.
+// Takes no props. Remembers which page is open and whether the backend is
+// reachable, and shows the sidebar, top bar, the current page and the footer.
 function App() {
   // activePage = the page name currently shown (starts as "Home").
   // setActivePage = the only way to change it; calling it makes React redraw
   // the screen with the new page.
   const [activePage, setActivePage] = useState("Home");
+
+  // backendStatus = "checking" until the backend answers, then "online" or "offline".
+  const [backendStatus, setBackendStatus] = useState("checking");
+
+  // Ask the backend once, when the app first opens.
+  // The empty [] at the end means "run only once", not on every redraw.
+  useEffect(() => {
+    checkBackend()
+      .then(() => setBackendStatus("online"))
+      .catch(() => setBackendStatus("offline"));
+  }, []);
 
   // handleNavigate: switches to the given page name and scrolls to the top.
   // It's passed down as the onNavigate prop, so any button can change pages.
@@ -450,6 +464,14 @@ function App() {
           <div className="topbar-actions">
             <span className="topbar-note">
               A new chapter begins here.
+            </span>
+
+            {/* Small dot showing whether the frontend can reach the backend. */}
+            <span className={`backend-status ${backendStatus}`}>
+              <span className="backend-dot" aria-hidden="true" />
+              {backendStatus === "checking" && "Checking backend…"}
+              {backendStatus === "online" && "Backend online"}
+              {backendStatus === "offline" && "Backend offline"}
             </span>
 
             <button

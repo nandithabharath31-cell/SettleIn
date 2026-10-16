@@ -230,6 +230,35 @@
   font-size: 11px;
 }
 
+/* Backend connection indicator in the top bar (step 0.5) */
+.backend-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a938a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.backend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c2c8be;
+}
+
+.backend-status.online .backend-dot {
+  background: #5a9a6e;
+}
+
+.backend-status.offline {
+  color: #a44338;
+}
+
+.backend-status.offline .backend-dot {
+  background: #d0604f;
+}
+
 .emergency-button {
   display: flex;
   align-items: center;
@@ -1002,6 +1031,10 @@
   .emergency-button {
     padding: 9px 10px;
     font-size: 10px;
+  }
+
+  .backend-status {
+    display: none;
   }
 
   .page-content {

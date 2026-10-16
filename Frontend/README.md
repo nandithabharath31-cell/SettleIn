@@ -21,10 +21,10 @@ src/
   index.css    # base styles for the whole page
   data/        # (to add) local data such as emergency.json
   pages/       # (to add) one component per feature page
-  api.js       # (to add) all calls to the backend in one place
+  api.js       # all calls to the backend in one place
 ```
 
 ## Rules
-- The frontend only talks to our FastAPI backend (http://localhost:8000). It never talks to Supabase or Gemini directly, and it never holds any secret keys.
+- The frontend only talks to our FastAPI backend (http://localhost:8000), always through functions in `src/api.js`. The top bar shows "Backend online" when it can reach it. It never talks to Supabase or Gemini directly, and it never holds any secret keys.
 - Emergency Card numbers live in `src/data/emergency.json` so they work offline.
 - Page switching uses `useState` in `App.jsx` for now. `react-router-dom` is installed but not used yet.

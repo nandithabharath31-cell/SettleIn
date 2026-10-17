@@ -88,6 +88,8 @@ Open the `Local:` address it prints (usually http://localhost:5173). The top bar
 
 **Supabase:** put the Session pooler URI in `Backend/.env` as `DATABASE_URL` and restart; the tables are created and filled automatically. Details: [docs/appdocs/S3-S6-full-app.md](docs/appdocs/S3-S6-full-app.md). Demo script: [docs/DEMO.md](docs/DEMO.md).
 
+**Log in with a code:** the Login page's "Email me a code" sends a 6-digit code to `<SRN>@stu.pes.edu` or `name@pes.edu` (from a team Outlook.com mailbox with Microsoft sign-in; setup: [docs/appdocs/S7-otp-login.md](docs/appdocs/S7-otp-login.md)).
+
 **Email codes:** with `SMTP_USER` / `SMTP_PASS` empty in `Backend/.env`, the app runs in **demo mode** and prints each code in the backend terminal. To email real codes to students' PES Outlook inboxes, the backend sends from a **separate team mailbox** (Outlook.com or Gmail, never a PES account or password), see "Turn on real emails" in [docs/appdocs/S1-S2-login.md](docs/appdocs/S1-S2-login.md), then test with `python -m app.test_email <your PES email>`.
 
 **Gemini:** free key from https://aistudio.google.com/apikey → `GEMINI_API_KEY=` in `Backend/.env` → test with `python -m app.test_gemini`. Without a key, Ask SettleIn quotes the best verified tip.

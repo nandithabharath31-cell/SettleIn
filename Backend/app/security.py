@@ -12,9 +12,7 @@ import hashlib
 import hmac
 import os
 import secrets
-import smtplib
 from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
 
 import bcrypt
 import jwt
@@ -23,6 +21,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from .db import EmailOtp, User, get_db
+from .mailer import deliver, demo_mode, explain_error  # noqa: F401 (demo_mode used by other modules)
 
 # The secret that signs tokens and code hashes. Set JWT_SECRET in .env for real use.
 SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me-in-backend-env-file")
@@ -96,14 +95,11 @@ def _hash_code(user_id: int, code: str) -> str:
     return hmac.new(SECRET.encode(), f"{user_id}:{code}".encode(), hashlib.sha256).hexdigest()
 
 
-def demo_mode() -> bool:
-    """True when no email account is set up: codes are printed in the console instead."""
-    return not (os.getenv("SMTP_USER") and os.getenv("SMTP_PASS"))
-
-
-def send_code(db: Session, user: User, force: bool = False) -> None:
-    """Makes a new 6-digit code for the user, saves its hash and emails it.
-    Answers 429 if the last code was sent less than 60 seconds ago (unless force)."""
+def send_code(db: Session, user: User, force: bool = False, purpose: str = "signup") -> None:
+    """Makes a new, unique 6-digit code for the user, saves only its hash and emails it.
+    purpose: "signup" (prove the email) or "login" (log in with the code).
+    A new code replaces any older one. Answers 429 if the last code was sent
+    less than 60 seconds ago (unless force)."""
     otp = db.get(EmailOtp, user.id)
     now = datetime.now(timezone.utc)
     if otp and not force:
@@ -123,10 +119,10 @@ def send_code(db: Session, user: User, force: bool = False) -> None:
     otp.last_sent_at = now
     db.commit()
     try:
-        _deliver(user.email, user.name, code)
+        deliver(user.email, user.name, code, purpose)
     except Exception as err:
         # Log the real reason for the team; show the student a short message.
-        print(f"EMAIL FAILED for {user.email}: {explain_smtp_error(err)}", flush=True)
+        print(f"EMAIL FAILED for {user.email}: {explain_error(err)}", flush=True)
         raise HTTPException(502, "We couldn't send the email right now. Please try again in a minute.")
 
 
@@ -148,71 +144,3 @@ def check_code(db: Session, user: User, code: str) -> None:
         raise HTTPException(400, f"Wrong code. {left} tries left")
     db.delete(otp)
     db.commit()
-
-
-def smtp_server() -> tuple[str, int]:
-    """Works out which mail server to use from SMTP_USER (or SMTP_HOST/SMTP_PORT if set).
-    Returns (host, port).
-      - team Outlook.com / Hotmail account -> Microsoft, smtp.office365.com:587 (STARTTLS)
-      - anything else (e.g. team Gmail)    -> smtp.gmail.com:465
-    Raises ValueError for a PES account: we never put a real PES password in our app.
-    (Codes are still DELIVERED to the student's PES Outlook inbox.)"""
-    user = os.getenv("SMTP_USER", "").lower()
-    if user.endswith("pes.edu"):
-        raise ValueError(
-            "SMTP_USER is a PES account. Don't use a real PES password: create a separate team "
-            "mailbox (Outlook.com or Gmail) for sending codes."
-        )
-    microsoft = user.endswith(("@outlook.com", "@hotmail.com", "@live.com"))
-    host = os.getenv("SMTP_HOST") or ("smtp.office365.com" if microsoft else "smtp.gmail.com")
-    port = int(os.getenv("SMTP_PORT") or (587 if "office365" in host else 465))
-    return host, port
-
-
-def _deliver(email: str, name: str, code: str) -> None:
-    """Emails the code through SMTP (PES Outlook or Gmail), or prints it in demo mode.
-    Raises an SMTP error if the mail server refuses (send_code turns it into a clear message)."""
-    if demo_mode():
-        print(f"\n===== SettleIn DEMO MODE: code for {email} is {code} =====\n", flush=True)
-        return
-    msg = EmailMessage()
-    msg["Subject"] = f"{code} is your SettleIn code"
-    # Microsoft 365 only sends mail "From" the account that logged in.
-    msg["From"] = os.getenv("SMTP_USER")
-    msg["To"] = email
-    msg.set_content(
-        f"Hi {name},\n\nYour SettleIn verification code is {code}.\n"
-        f"It expires in {CODE_MINUTES} minutes. If you didn't sign up, ignore this email.\n\n— Team MOSAIC"
-    )
-    host, port = smtp_server()
-    if port == 465:
-        # Gmail style: the connection is encrypted from the start.
-        smtp = smtplib.SMTP_SSL(host, port, timeout=20)
-    else:
-        # Outlook / Microsoft 365 style: connect, then switch on encryption (STARTTLS).
-        smtp = smtplib.SMTP(host, port, timeout=20)
-        smtp.starttls()
-    with smtp:
-        smtp.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASS"))
-        smtp.send_message(msg)
-
-
-def explain_smtp_error(err: Exception) -> str:
-    """Turns a mail-server error into a plain-English reason (for logs and test_email)."""
-    text = str(err)
-    if isinstance(err, ValueError):
-        return text
-    if "basic authentication is disabled" in text.lower() and "outlook" in os.getenv("SMTP_USER", "").lower():
-        return ("Outlook.com refused the password login (Microsoft now requires its token login for "
-                "personal accounts). Use a team Gmail with an app password instead.")
-    if "5.7.139" in text or "SmtpClientAuthentication is disabled" in text or "basic authentication is disabled" in text.lower():
-        return ("Microsoft refused password sending ('SMTP AUTH' is switched off for this account). "
-                "Use a team Gmail with an app password instead, or demo mode.")
-    if "5.7.3" in text or "535" in text:
-        return ("Wrong email or password, or the account needs an app password / has MFA that blocks it. "
-                "Check SMTP_USER is the full address and SMTP_PASS is right.")
-    if "5.7.60" in text or "SendAsDenied" in text:
-        return "Microsoft refused to send as this address: the From address must be the SMTP_USER account."
-    if isinstance(err, (TimeoutError, OSError)):
-        return "Couldn't reach the mail server (internet or firewall problem)."
-    return text

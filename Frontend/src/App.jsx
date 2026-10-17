@@ -59,7 +59,7 @@ function App() {
   const [activePage, setActivePage] = useState("Landing");
   const [params, setParams] = useState({});
   const [user, setUser] = useState(null);
-  const [pending, setPending] = useState(null);       // { login, email, demoMode } while entering a code
+  const [pending, setPending] = useState(null);       // { login, email, demoMode, purpose } while entering a code
   const [backendStatus, setBackendStatus] = useState("checking");
   const [menuOpen, setMenuOpen] = useState(false);    // sidebar on phones
 
@@ -127,16 +127,21 @@ function App() {
         {...authProps}
         onLoggedIn={handleLoggedIn}
         onNeedsCode={handleNeedsCode}
+        onNoAccount={(info) =>
+          info.kind === "faculty"
+            ? navigate("RegisterFaculty", { email: info.email })
+            : navigate("Register", { srn: info.srn })
+        }
         onRegister={() => navigate("Register")}
         onRegisterFaculty={() => navigate("RegisterFaculty")}
       />
     );
   }
   if (activePage === "Register") {
-    return <Register {...authProps} onCodeSent={handleNeedsCode} onLogin={() => navigate("Login")} />;
+    return <Register {...authProps} initialSrn={params.srn} onCodeSent={(info) => handleNeedsCode({ ...info, purpose: "signup" })} onLogin={() => navigate("Login")} />;
   }
   if (activePage === "RegisterFaculty") {
-    return <RegisterFaculty {...authProps} onCodeSent={handleNeedsCode} onLogin={() => navigate("Login")} />;
+    return <RegisterFaculty {...authProps} initialEmail={params.email} onCodeSent={(info) => handleNeedsCode({ ...info, purpose: "signup" })} onLogin={() => navigate("Login")} />;
   }
   if (activePage === "Verify" && pending) {
     return <Verify {...authProps} pending={pending} onVerified={handleLoggedIn} onBack={() => navigate("Login")} />;

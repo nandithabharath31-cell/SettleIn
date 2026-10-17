@@ -18,13 +18,14 @@ const STATES = [
 // Register
 // Props:
 //   onCodeSent({ login, email, demoMode }): called once the code has been sent
+//   initialSrn: SRN to fill in (when coming from "Email me a code" with a new email)
 //   onLogin(): go to the Login page
 //   onHome(), onEmergency(): passed to the layout
-function Register({ onCodeSent, onLogin, onHome, onEmergency }) {
+function Register({ initialSrn = "", onCodeSent, onLogin, onHome, onEmergency }) {
   // One state object for the whole form; update() changes one field of it.
   const [form, setForm] = useState({
     name: "",
-    srn: "",
+    srn: initialSrn,
     password: "",
     stay: "hostel",
     home_state: "",

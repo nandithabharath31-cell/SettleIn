@@ -313,3 +313,31 @@
   padding: 7px 10px;
   margin: -4px 0 0;
 }
+
+/* Login: "Email me a code" / "Use password" switch */
+
+.mode-switch {
+  display: flex;
+  gap: 6px;
+  background: #f3eee5;
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+
+.mode-switch button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  padding: 9px;
+  font-weight: 700;
+  color: #5b6474;
+}
+
+.mode-switch button.active {
+  background: #fff;
+  color: #151e2c;
+  box-shadow: 0 2px 8px rgba(21, 30, 44, 0.08);
+}
+

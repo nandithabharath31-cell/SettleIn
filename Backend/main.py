@@ -27,7 +27,7 @@ from app.auth_routes import router as auth_router
 from app.buddy_routes import router as buddy_router
 from app.content_routes import router as content_router
 from app.db import get_db
-from app.security import demo_mode
+from app.mailer import demo_mode, mode_name
 from app.seed import seed_if_empty
 
 
@@ -77,8 +77,8 @@ def read_root():
 # GET /api/health
 # Used by the frontend to check that the backend AND the database are reachable
 # (shown as "Backend online" in the top bar).
-# Takes: nothing.  Returns: {"status": "ok", "database": "ok", "email": "demo" or "smtp"}.
+# Takes: nothing.  Returns: {"status": "ok", "database": "ok", "email": "demo", "smtp" or "outlook-oauth"}.
 @app.get("/api/health")
 def health(db: Session = Depends(get_db)):
     db.execute(text("select 1"))  # the smallest possible database question
-    return {"status": "ok", "database": "ok", "email": "demo" if demo_mode() else "smtp"}
+    return {"status": "ok", "database": "ok", "email": mode_name()}

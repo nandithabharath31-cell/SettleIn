@@ -12,10 +12,11 @@ const FACULTY_EMAIL = /^[a-z]+(\.[a-z]+)*@pes\.edu$/;
 // RegisterFaculty
 // Props:
 //   onCodeSent({ login, email, demoMode }): called once the code has been sent
+//   initialEmail: staff email to fill in (from "Email me a code" with a new email)
 //   onLogin(): go to the Login page
 //   onHome(), onEmergency(): passed to the layout
-function RegisterFaculty({ onCodeSent, onLogin, onHome, onEmergency }) {
-  const [form, setForm] = useState({ name: "", email: "", password: "", department: "", subjects: "" });
+function RegisterFaculty({ initialEmail = "", onCodeSent, onLogin, onHome, onEmergency }) {
+  const [form, setForm] = useState({ name: "", email: initialEmail, password: "", department: "", subjects: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 

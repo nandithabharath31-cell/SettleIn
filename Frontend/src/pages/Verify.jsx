@@ -3,7 +3,7 @@
 // 60 seconds. In demo mode (no email set up) the code is in the backend console.
 
 import { useEffect, useRef, useState } from "react";
-import { resendCode, verifyCode } from "../api";
+import { requestLoginCode, resendCode, verifyCode } from "../api";
 import AuthLayout from "./AuthLayout";
 
 // Verify
@@ -72,7 +72,8 @@ function Verify({ pending, onVerified, onBack, onHome, onEmergency }) {
   async function handleResend() {
     setError("");
     try {
-      const data = await resendCode(pending.login);
+      // Login codes are re-requested the same way; sign-up codes use /resend.
+      const data = pending.purpose === "login" ? await requestLoginCode(pending.email) : await resendCode(pending.login);
       setInfo(data.demo_mode ? "New code sent (demo mode: see the backend console)." : "New code sent.");
       setWait(60);
     } catch (err) {
@@ -82,8 +83,8 @@ function Verify({ pending, onVerified, onBack, onHome, onEmergency }) {
 
   return (
     <AuthLayout
-      title="Check your PES Outlook"
-      subtitle={`We sent a 6-digit code to ${pending.email}. Open Outlook (check Junk too) and enter it here. It expires in 10 minutes.`}
+      title={pending.purpose === "login" ? "Enter your login code" : "Check your PES Outlook"}
+      subtitle={`We sent a 6-digit code to ${pending.email}. Open Outlook (check Junk too) and enter it here. It works once and expires in 10 minutes.`}
       onHome={onHome}
       onEmergency={onEmergency}
     >

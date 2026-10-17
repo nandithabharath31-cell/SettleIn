@@ -24,7 +24,7 @@ function AuthLayout({ title, subtitle, onHome, onEmergency, children }) {
           <br />
           <span>Feel at home.</span>
         </h2>
-        <p>Only PES students can join: your SRN's college email proves it's you.</p>
+        <p>Only PES students and staff can join: a code sent to your PES email proves it's you.</p>
         <button className="auth-emergency" onClick={onEmergency}>
           🚨 Emergency Card — no login needed
         </button>

@@ -11,7 +11,7 @@
 import os
 import sys
 
-from .security import _deliver, demo_mode, explain_smtp_error, smtp_server
+from .mailer import deliver, demo_mode, explain_error, mode_name, smtp_server
 
 
 def main():
@@ -21,15 +21,15 @@ def main():
         return
     if demo_mode():
         print("SMTP_USER and SMTP_PASS are empty in Backend/.env, so emails are NOT sent (demo mode).")
-        print("Add the TEAM mailbox (Outlook.com or Gmail, never a PES account) and its password, then run this again.")
+        print("Set up the TEAM mailbox (never a PES account): Outlook -> python -m app.outlook_setup, or Gmail -> SMTP_PASS. Then run this again.")
         return
     address = sys.argv[1]
     try:
         host, port = smtp_server()
-        print(f"Sending from {os.getenv('SMTP_USER')} through {host}:{port} ...")
-        _deliver(address, "SettleIn team", "123456")
+        print(f"Sending from {os.getenv('SMTP_USER')} through {host}:{port} ({mode_name()}) ...")
+        deliver(address, "SettleIn team", "123456", "login")
     except Exception as err:  # show any SMTP problem in plain words
-        print(f"Sending failed: {explain_smtp_error(err)}")
+        print(f"Sending failed: {explain_error(err)}")
         print(f"(Server said: {err})")
         return
     print(f"Sent! Check the inbox (and Junk) of {address}. The test code is 123456.")

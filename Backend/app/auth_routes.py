@@ -11,7 +11,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from .db import User, get_db
-from .pes import check_password_rule, parse_faculty_email, parse_srn
+from .pes import FACULTY_EMAIL, check_password_rule, parse_faculty_email, parse_srn
 from .security import (
     check_code, check_password, current_user, demo_mode, hash_password,
     make_token, send_code,
@@ -49,6 +49,10 @@ class VerifyIn(BaseModel):
 
 class LoginOnlyIn(BaseModel):
     login: str
+
+
+class EmailIn(BaseModel):
+    email: str                    # <SRN>@stu.pes.edu (students) or name@pes.edu (faculty)
 
 
 class LoginIn(BaseModel):
@@ -164,16 +168,48 @@ def register_faculty(data: FacultyRegisterIn, db: Session = Depends(get_db)):
     return {"email": user.email, "demo_mode": demo_mode()}
 
 
+# POST /api/auth/login-code
+# "Log in with a code": takes {email} (<SRN>@stu.pes.edu or name@pes.edu) and emails
+# a new 6-digit code to that Outlook inbox. The student then calls /api/auth/verify
+# with {login: email, code}. Returns {email, demo_mode}.
+# No account yet -> 404 {"code": "no_account", "kind": "student" or "faculty", ...}
+# so the app can open the right sign-up page with the email/SRN filled in.
+@router.post("/auth/login-code")
+def login_code(data: EmailIn, db: Session = Depends(get_db)):
+    email = data.email.strip().lower()
+    if email.endswith("@stu.pes.edu"):
+        try:
+            info = parse_srn(email.removesuffix("@stu.pes.edu"))
+        except ValueError as err:
+            raise HTTPException(400, f"That doesn't look like a PES student email: {err}")
+        kind, extra = "student", {"srn": info["srn"]}
+    elif FACULTY_EMAIL.match(email):
+        kind, extra = "faculty", {"email": email}
+    else:
+        raise HTTPException(400, "Use your PES email: <SRN>@stu.pes.edu (students) or name@pes.edu (faculty)")
+
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        raise HTTPException(404, {"code": "no_account", "kind": kind, **extra})
+    # Unverified accounts: the same code also activates them.
+    send_code(db, user, purpose="login" if user.is_verified else "signup")
+    return {"email": user.email, "demo_mode": demo_mode()}
+
+
 # POST /api/auth/verify
-# Takes: SRN (or faculty email) and the 6-digit code.  Returns: {token, user}. Activates the account.
+# Takes: {login: SRN or email, code}. Returns: {token, user}. Used after sign-up
+# (activates the account) and for "log in with a code".
 @router.post("/auth/verify")
 def verify(data: VerifyIn, db: Session = Depends(get_db)):
     user = find_by_login(db, data.login)
     if user is None:
         raise HTTPException(404, "No sign-up found")
+    # ALWAYS check the code, also for accounts that are already verified
+    # (that's how "log in with a code" works). Without this, anyone who knew
+    # an SRN could get a login token.
+    check_code(db, user, data.code)
     if not user.is_verified:
-        check_code(db, user, data.code)
-        user.is_verified = True
+        user.is_verified = True          # first code proves the email: account activated
         db.commit()
     return {"token": make_token(user.id), "user": user_json(user)}
 

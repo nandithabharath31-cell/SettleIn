@@ -104,6 +104,13 @@ export function resendCode(loginValue) {
   return apiFetch("/api/auth/resend", { method: "POST", body: { login: loginValue } });
 }
 
+// requestLoginCode: "log in with a code". Emails a unique 6-digit code to a PES
+// email (<SRN>@stu.pes.edu or name@pes.edu). Then call verifyCode(email, code).
+// Returns { email, demo_mode }. No account yet -> ApiError with detail.code "no_account".
+export function requestLoginCode(email) {
+  return apiFetch("/api/auth/login-code", { method: "POST", body: { email } });
+}
+
 // login: SRN or PES email + password. Returns { token, user } and saves the token.
 export async function login(loginValue, password) {
   const data = await apiFetch("/api/auth/login", {

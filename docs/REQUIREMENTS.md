@@ -5,7 +5,7 @@ This is the checklist we design against: **before each step, check the rows it t
 If a design can't keep a promise here, raise it before building, and record the choice in [DECISIONS.md](DECISIONS.md).
 
 Source: `docs/SettleIn by MOSAIC– Mystara 2.0 .pptx`. "S8n" means slide 8, speaker notes.
-Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided).
+Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-25). Database design: [DATABASE.md](DATABASE.md).
 
 **Status key**
 - ✅ Planned: a step in [PLAN.md](PLAN.md) builds it (step number shown)
@@ -19,20 +19,22 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided).
 ## 1. Identity and app structure
 | ID | Requirement | Source | Status |
 |----|-------------|--------|--------|
-| ID-1 | Register with **email + SRN + password**, log in with email + password; "senior" worked out from the SRN year | S8n, S14, S14n; D-1 | ✅ 1.1, 1.2 |
+| ID-1 | Register with **SRN + password**; the email is `<SRN>@stu.pes.edu`, filled in automatically. Log in with SRN or PES email + password. "Senior" comes from the SRN year (26 = fresher) | S8n, S14, S14n; D-1, D-19, D-22 | ✅ 0.7, 1.1, 1.2 |
 | ID-2 | One app, two views: freshers see Plan, Map, Chat, Buddy; seniors also get a **Contribute** tab | S8n; D-2 | ✅ 1.4 |
 | ID-3 | Onboarding: hostel or PG, home state, language, branch | S8 (step 1); D-3 | ✅ 1.3 |
 | ID-4 | First week is **personalised** | S9; D-13 | ✅ 2.3 |
-| ID-5 | Only **college emails** (`@pes.edu`) can register | S11 (Next), S14n | 🔜 (any email for now, D-1) |
+| ID-5 | Only **PES student emails** (`@stu.pes.edu`) that match the SRN can register | S11 (Next), S14n; D-19 | ✅ 1.1 (moved into the MVP, D-19) |
 | ID-6 | Emergency Card opens **before** logging in | S5, S8, S8n | ✅ 2.1 |
-| ID-7 | All other pages need login; no confirmation email; stay logged in until logout | D-17 | ✅ 1.2 (D-17) |
+| ID-7 | All other pages need login; stay logged in until logout | D-17 | ✅ 1.2 (D-17) |
+| ID-8 | Email proven with a **6-digit code** before the account works; code expires in 10 min, can be resent | D-19 | ✅ 0.9, 1.1b |
+| ID-9 | Password: at least **8 characters with a letter and a number**; repeated wrong attempts slowed down | D-19 | ✅ 0.9, 1.1 |
 
 ## 2. Senior Tips (and the Contribute tab)
 | ID | Requirement | Source | Status |
 |----|-------------|--------|--------|
 | ST-1 | Only seniors can post tips | S14 | ✅ 3.2 |
 | ST-2 | Tip shows senior's name and year, never anonymous | S14, S14n | ✅ 3.3 |
-| ST-3 | Add tip: choose category, optionally pick a place from the map list | S14n; D-7 | ✅ 3.4 |
+| ST-3 | Add tip: choose a category and set the **exact location**: pick a place, drop and drag a pin, or use my current location (within 2 km of campus) | S14n; D-7, D-21, D-23 | ✅ 3.4 |
 | ST-3b | Tip limited to **200 characters** | S14n | ✖️ D-6 |
 | ST-4 | Form blocks phone numbers, links, UPI IDs (and naming individuals) | S14, S14n | ✖️ D-6 (Report handles bad tips) |
 | ST-5 | New tip is **Unverified**; AI ignores it | S14n | ✅ 3.2, 3.5 |
@@ -43,20 +45,21 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided).
 | ST-10 | Not re-confirmed for **90 days** → "May be outdated", AI stops using it | S14, S14n; D-5 | ✅ 3.2 |
 | ST-11 | Every tip carries "student experience, not official advice" | S14n | ✅ 3.3 |
 | ST-12 | Health, safety, emergency numbers, college rules come only from official sources, never tips | S14n | ✅ rule (2.1) |
-| ST-13 | Real tips from seniors, imported into Supabase | S11n; D-14 | ✅ 3.1 (~20 tips, not 50) |
+| ST-13 | Real tips from seniors, imported into Supabase | S11n; D-14, D-22 | ✅ 3.1 (~20 tips, not 50) |
 | ST-14 | Moderator dashboard | S11 (Next) | 🔜 |
 
 ## 3. Ask SettleIn (AI chat)
 | ID | Requirement | Source | Status |
 |----|-------------|--------|--------|
-| AI-1 | Answers **only** from verified, **recent** tips; says it doesn't know yet if none match | S5, S6, S7n | ✅ 3.5 |
+| AI-1 | Answers **only** from verified, **recent** tips **and official PES FAQs**; says it doesn't know yet if none match | S5, S6, S7n; D-20 | ✅ 3.5 |
 | AI-2 | Matching: database search + keyword-to-category list (print, xerox, photocopy → Print) | S7n | ✅ 3.5 (D-10) |
-| AI-3 | Top **6** tips sent to Gemini with the rule "answer only from these tips" | S7n | ✅ 3.5 (D-10) |
+| AI-3 | Top **6** tips and FAQs sent to Gemini with the rule "answer only from these" | S7n; D-20 | ✅ 3.5 (D-10, D-20) |
 | AI-4 | Answer shows **which tips** it used ("Verified by 12 seniors") | S7, S7n | ✅ 3.5, 3.6 (D-10) |
 | AI-5 | Follow-up chips, e.g. **Show on map** | S7, S7n | ✅ 3.5 (D-10) |
 | AI-6 | Emergency questions show the **Emergency Card** instead | S7n | ✅ 3.5, 3.6 (D-10) |
 | AI-7 | **No-AI fallback**: if Gemini fails, list the matching tips | S7n, S10n | ✅ 3.5 (D-10) |
 | AI-8 | Suggested questions | (plan) | ✅ 3.6 |
+| AI-9 | **Official PES FAQs** collected by the team with a source link and date; labelled **📘 Official PES FAQ** in answers; the FAQ wins if a tip disagrees; never turned into tips | D-20 | ✅ 3.1b, 3.5, 3.6 |
 
 ## 4. First 7 Days Plan
 | ID | Requirement | Source | Status |
@@ -74,7 +77,8 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided).
 | MP-3 | Metro stations and bus stops (added by hand) | S5, S7n, S11; D-12 | ✅ 2.4 |
 | MP-4 | Each pin: walking time + senior tip | S7, S7n | ✅ 2.5 |
 | MP-5 | **Directions** opens Google Maps | S7, S7n; D-12 | ✅ 2.5 |
-| MP-6 | Seniors add map pins | S11 (Next) | 🔜 |
+| MP-6 | Seniors add map pins (with their tips) | S11 (Next); D-21 | ✅ 3.4 (moved into the MVP, D-21) |
+| MP-7 | A senior's new pin shows on the map **only after its tip is Verified**; reviewers see the pin in Help verify | D-21 | ✅ 2.4, 3.4 |
 
 ## 6. Emergency Card
 | ID | Requirement | Source | Status |
@@ -114,4 +118,4 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided).
 | TE-6 | Every feature except the chat works with no AI | S10n | ✅ by design |
 | DM-1 | Demo: a senior posts a tip, **three** seniors confirm it, a fresher asks and the answer cites it; then Say hi → accept → first message | S11n; D-15 | ✅ 5.3 |
 | DM-2 | Team work split | S2n; D-16 | ✔️ owners stay as in PLAN.md |
-| DM-3 | Pitch deck matches what we built (D-6, D-9, D-14, D-15, login) | audit | ✅ 5.4 |
+| DM-3 | Pitch deck matches what we built (D-6, D-9, D-14, D-15, D-19 PES login, D-20 FAQs, D-21 senior pins) | audit | ✅ 5.4 |

@@ -4,11 +4,26 @@ Tick `[x]` as each step is done. Each step is small, and you test it before movi
 After each step, write its doc in `docs/appdocs/` (see the template there).
 Order: **setup → accounts → quick visible features → tips and AI → buddies → polish**, so there's always something to demo.
 
-Before each step, check it against [REQUIREMENTS.md](REQUIREMENTS.md) (every pitch-deck promise) and [DECISIONS.md](DECISIONS.md) (design choices). Don't build on an open decision. Requirement IDs and decision numbers are shown in brackets.
+Before each step, check it against [REQUIREMENTS.md](REQUIREMENTS.md) (every pitch-deck promise), [DECISIONS.md](DECISIONS.md) (design choices) and, for database work, [DATABASE.md](DATABASE.md). Don't build on an open decision. Requirement IDs and decision numbers are shown in brackets.
 
 Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (backend), **S** = Samaira (AI), **C** = Chag (maps & data), **AA** = Anushka (UI). Owners of existing steps are unchanged (D-16); owners marked *proposed* are for new steps and can be changed.
 
 > **Revised 2026-10-17** after the pitch-deck audit: registration/login moved into the first phase (D-1), onboarding made core (D-3), places moved into Supabase early (D-7), and the deck's rules for tips, buddies and the Emergency Card added. Old step numbers 1.x–4.x have changed.
+
+> **Hackathon (2026-10-17):** we keep building in this repo (A-8). Login is **fully authenticated**: SRN + password, email `<SRN>@stu.pes.edu` proven with a 6-digit code (D-19). Database design final in [DATABASE.md](DATABASE.md).
+
+## Time budget (24 hours)
+| Phase | Budget | Aim to finish by |
+|-------|--------|------------------|
+| 0 Remaining setup (0.7–0.9) | ~2 h | hour 2 |
+| 1 Accounts | ~4 h | hour 6 |
+| 2 Quick visible features | ~4 h | hour 10 |
+| 3 Senior Tips + Ask SettleIn | ~5 h | hour 15 |
+| 4 Hometown Buddy | ~4 h | hour 19 |
+| 5 Polish and pitch | ~2 h | hour 21 |
+| Buffer | ~3 h | surprises and sleep |
+
+**If you're behind at hour 12**, start using the cut list at the bottom.
 
 ---
 
@@ -21,13 +36,15 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [x] 0.4 Backend skeleton: FastAPI "hello" route running at `localhost:8000/docs` (A)
 - [x] 0.5 Frontend calls the backend once (prove they talk to each other) (N + A)
 - [x] 0.6 Create the Supabase project, save keys in `Backend/.env` (A)
-- [ ] 0.7 Design the database: `schema.sql` with tables `students` (linked to Supabase Auth accounts), `places`, `tips`, `tip_votes`, `buddy_requests`, `buddy_reports`, `messages`, plus views for tip status. **Design note approved before running it** (A + N)
+- [ ] 0.7 **Database**: write `Backend/db/schema.sql` exactly as in [DATABASE.md](DATABASE.md): 8 tables (`students` with `user_id`, `places` with `added_by`, `tips`, `tip_votes`, `official_faqs`, `buddy_requests`, `messages`, `buddy_reports`), 3 views (`student_profiles`, `tip_status`, `map_places`), RLS and grants. Run it in the Supabase SQL Editor and check every table and view exists (A + N)
 - [ ] 0.8 Backend connects to Supabase (`supabase` + `python-dotenv` libraries) and reads once: `GET /health/db` (A)
+- [ ] 0.9 **Email codes set up** (D-19): team Gmail + Google app password as Supabase custom SMTP; "Confirm signup" email shows the 6-digit code; code expires after 10 min; password rule (8+ characters, letters and digits) in Supabase Auth settings. Test that a code reaches a real `@stu.pes.edu` inbox (A + N, *proposed*)
 
 ## Phase 1: Accounts (registration and login, D-1, D-17)
 
-- [ ] 1.1 **Register** API + page: email, SRN, password → backend creates the Supabase Auth account and the `students` row. SRN format check, one account per SRN, no confirmation email (ID-1) (A + N, *proposed*)
-- [ ] 1.2 **Login / logout** API + page: backend returns a session token; frontend keeps it and sends it with every request; `GET /me` says who is logged in; session renews in the background. All pages except the Emergency Card need login (A + N, *proposed*)
+- [ ] 1.1 **Register** API + page: student types **SRN + password**; email `<SRN>@stu.pes.edu` is filled in automatically → backend checks the SRN format and password rule, asks Supabase Auth to create the account and email a 6-digit code (ID-1, ID-5, ID-9, D-19) (A + N, *proposed*)
+- [ ] 1.1b **Verify code** page + API: 6 boxes for the code, "Resend code" after 60 s; when the code is right, the backend creates the `students` row and logs the student in. Demo accounts are created pre-confirmed in the Supabase dashboard (ID-8, D-19) (A + N, *proposed*)
+- [ ] 1.2 **Login / logout** API + page: SRN or PES email + password (not verified yet → "Enter the code we sent"); backend returns a session token; frontend keeps it and sends it with every request; `GET /me` says who is logged in; session renews in the background. All pages except the Emergency Card need login (A + N, *proposed*)
 - [ ] 1.3 **Onboarding** "Tell us about you": name, hostel/PG, home state, languages, branch, buddy opt-in → saved to `students` (ID-3, D-3) (N, *proposed*)
 - [ ] 1.4 **Fresher / senior view**: senior worked out from the SRN year; sidebar shows the **Contribute** tab only for seniors; profile chip with name + "Senior · 3rd yr" / "Fresher" (ID-2, D-2) (N, *proposed*)
 
@@ -38,7 +55,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [ ] 2.1 **Emergency Card** page: 112, 108, campus security, warden/PG owner, health centre, nearest hospital, anti-ragging. Tap to call. Opens without login. `src/data/emergency.json`, local permanently (EM-1–4) (N; C verifies numbers)
 - [ ] 2.2 **Emergency Card extras**: 3 personal contacts (saved in the browser), 4 what-to-do cards (medical, lost phone/wallet, ragging/harassment, unsafe at night), **Share my location** (one-time location → WhatsApp with a Google Maps link) (EM-5–7, D-11) (N, *proposed*)
 - [ ] 2.3 **First 7 Days** page: Day 1–7 tasks from `src/data/plan.json`, each marked `all` / `hostel` / `pg` and filtered by onboarding. Checkboxes saved in `localStorage`. Each task shows where to go, what to carry and a senior tip (PL-1, PL-2, PL-4, D-13) (N + AA)
-- [ ] 2.4 **Places in Supabase**: seed ~15 places across the 8 categories (including metro stations and bus stops) + `GET /places` (D-7, D-12) (A + C, *proposed*)
+- [ ] 2.4 **Places in Supabase**: seed ~15 places across the 8 categories (including metro stations and bus stops) + `GET /places`. `places` has `added_by` (empty for team places); the map reads the `map_places` view, so senior pins show only once their tip is Verified (D-7, D-12, D-21, MP-7) (A + C, *proposed*)
 - [ ] 2.5 **Student Map** page: react-leaflet map centred on PES RR campus, places from `GET /places`, 8 category filters, walking time + senior tip, **Directions** button (Google Maps link) (MP-1–5) (C)
 - [ ] 2.6 Link 7-Day tasks → map ("Show on map") (PL-3) (C + N)
 
@@ -46,12 +63,13 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 ## Phase 3: Senior Tips and Ask SettleIn
 
-- [ ] 3.1 Seed ~20 realistic tips in `seed.sql` with each senior's SRN, plus **3 demo senior accounts** for voting in the demo (ST-13, D-14, D-15) (whole team)
-- [ ] 3.2 **Senior Tips** API: `GET /tips` (with Verified / May be outdated, hidden tips left out), `POST /tips` (seniors only, optional place), `PUT /tips/{id}` (own tips only; resets votes), `POST /tips/{id}/vote` (True / Not true / Outdated for seniors, Report for anyone; one vote each, never your own) (ST-1, ST-5–10, D-4, D-5) (A)
+- [ ] 3.1 Seed ~20 realistic tips in `seed.sql` with their seniors as students **without a login** (they can claim their row later, D-22), plus **3 demo senior accounts** created pre-confirmed for voting in the demo (ST-13, D-14, D-15, D-19) (whole team)
+- [ ] 3.1b **Official PES FAQs**: collect ~20–30 FAQs from official PES pages into the "FAQs" sheet tab (question, answer, topic, keywords, source link, date checked) → `official_faqs` in `seed.sql` (AI-9, D-20) (S + C, *proposed*)
+- [ ] 3.2 **Senior Tips** API: `GET /tips` (with Verified / May be outdated, hidden tips left out), `POST /tips` (seniors only, optional place), `PUT /tips/{id}` (own tips only, not when hidden; deletes True / Not true / Outdated votes, keeps reports, D-5), `POST /tips/{id}/vote` (True / Not true / Outdated for seniors, Report for anyone; one vote each, never your own) (ST-1, ST-5–10, D-4, D-5) (A)
 - [ ] 3.3 **Senior Tips** page (everyone): list with "Verified" and "May be outdated" badges, senior's name + year, "Student experience, not official advice" line, Report button (ST-2, ST-11) (N)
-- [ ] 3.4 **Contribute** tab (seniors): Add tip (category, optional place), Help verify list (True / Not true / Outdated), My tips (edit) (ST-3, ST-6, ST-8) (N, *proposed*)
-- [ ] 3.5 **Ask SettleIn** API: `POST /ask` → only verified, recent tips → Gemini → answer + sources. All 8 parts of D-10: emergency check → keyword-to-category matching → "No senior tip yet" without calling AI → top 6 tips → strict Gemini instruction → sources → "Show on map" → no-AI fallback (AI-1–7) (S + A)
-- [ ] 3.6 **Ask SettleIn** chat page: suggested questions, answer with its source tips, "Show on map" button, "Open Emergency Card" button for emergency questions (AI-4–6, AI-8) (N)
+- [ ] 3.4 **Contribute** tab (seniors): Add tip (category + **exact location**: pick a place, drop and drag a pin, or use my current location, within 2 km of campus), Help verify list (True / Not true / Outdated, with a small map of the pin), My tips (edit) (ST-3, ST-6, ST-8, MP-6, MP-7, D-21) (N, *proposed*)
+- [ ] 3.5 **Ask SettleIn** API: `POST /ask` → only verified, recent tips **and official PES FAQs** (D-20) → Gemini → answer + sources. All 8 parts of D-10: emergency check → keyword-to-category matching → "No senior tip yet" without calling AI → top 6 tips → strict Gemini instruction → sources → "Show on map" → no-AI fallback (AI-1–7) (S + A)
+- [ ] 3.6 **Ask SettleIn** chat page: suggested questions, answer with its sources labelled **📘 Official PES FAQ** or **💬 Senior tip**, "Show on map" button, "Open Emergency Card" button for emergency questions (AI-4–6, AI-8) (N)
 - [ ] 3.7 Write `docs/API.md`, the list of all backend routes (A)
 
 **Checkpoint:** 5 of 6 features, including the AI.
@@ -69,7 +87,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [ ] 5.1 Mobile-friendly check (AA)
 - [ ] 5.2 Deploy: frontend on Vercel, backend on Render (optional; localhost demo is OK) (TE-5)
 - [ ] 5.3 `docs/DEMO.md`: 3-minute demo script following "Meet Priya", with **three** seniors confirming a tip (DM-1, D-15) (N)
-- [ ] 5.4 **Update the pitch deck** to match what we built: slide 14 form rules (D-6), slide 10 Realtime/RLS note (D-9), slide 11 data amounts and demo wording (D-14, D-15), slide 11 roadmap (email login is now in the MVP; `@pes.edu`-only stays Next) (N, *proposed*)
+- [ ] 5.4 **Update the pitch deck** to match what we built: slide 14 form rules (D-6), slide 10 Realtime/RLS note (D-9), slide 11 data amounts and demo wording (D-14, D-15), slide 11 roadmap (**PES-email login** and **seniors add map pins** are now in the MVP, D-19, D-21), slides 5, 6, 7n, 9 "answers only from verified senior tips" → "…and official PES FAQs" (D-20) (N, *proposed*)
 - [ ] 5.5 Rehearse twice; take screenshots as a backup in case the Wi-Fi fails
 
 ---
@@ -81,6 +99,8 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 4. "Show on map" links: task → map (2.6) and the chat's map button
 5. Report & Block (4.4)
 6. Buddy chat (4.3): show the buddy list and accepted requests only
+7. Location picker (D-21): keep "pick an existing place", drop the pin and current-location options
+8. If email codes fail at the event: demo with the pre-verified demo accounts (never switch off the code check in the app)
 
 **Never cut:** registration and login, onboarding, Ask SettleIn (your AI feature), Senior Tips with votes in Supabase, and the Emergency Card's official numbers.
 
@@ -97,3 +117,8 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 | 2026-10-16 | 0.7 (paused) | Draft `schema.sql` used typed names as identity, which can't keep slide 14's rules. Paused before running it. Audited the whole pitch deck (slides + speaker notes) → new `REQUIREMENTS.md` and `DECISIONS.md` (16 open decisions); added a "Design checks" rule to CLAUDE.md. | N |
 | 2026-10-17 | Plan revision | Decisions D-1 to D-16 made (D-10, D-11 waiting on clarification; D-17 login details proposed). Plan rebuilt: new Phase 1 "Accounts" (register/login with email + SRN + password, onboarding, fresher/senior view); places in Supabase early; deck rules for tips, buddies and Emergency Card added; new step 5.4 to update the deck; new cut order. REQUIREMENTS, TEAM_TASKS, CLAUDE.md, README updated. | N |
 | 2026-10-17 | Decisions | D-10 (all 8 parts of Ask SettleIn), D-11 (Emergency Card extras incl. Share my location) and D-17 (login details) agreed. No open decisions left; steps 2.2, 3.5, 3.6 updated. | N |
+| 2026-10-17 | Ideathon brief | New `docs/IDEATHON.md` for the ideathon round: problem, solution, UI/UX framework (principles, design tokens, sitemap, wireframes), framework per layer, architecture and RAG diagrams, proposed database design for 0.7 (7 tables + `tip_status` view, ER diagram), API list, trust and safety, presentation plan and demo script. D-18 (how to build the prototype) opened. | N |
+| 2026-10-17 | Ideathon prototype | D-18 decided: interactive Figma prototype (https://www.figma.com/design/3FnZ5zfbmkz2fwGnXCU1Nc) with a cover board and 18 linked phone screens in 3 rows (fresher sign-up and settle; fresher solve and belong; senior Contribute tab), 3 Present-mode flows. Database design in IDEATHON.md agreed for 0.7. Doc: `appdocs/ideathon-figma-prototype.md` | N |
+| 2026-10-17 | Decisions | D-19 (PES email `<SRN>@stu.pes.edu` + 6-digit code + password rule), D-20 (official PES FAQs as a labelled source for Ask SettleIn), D-21 (exact tip location: pick place / drop pin / current location, 2 km limit, pin live after Verified) agreed. New steps 0.9, 1.1b, 3.1b; steps 0.7, 1.1, 1.2, 2.4, 3.4, 3.5, 3.6, 5.4 and the cut order updated. REQUIREMENTS, IDEATHON, CLAUDE.md, README, TEAM_TASKS updated. | N |
+| 2026-10-17 | Ideathon prototype v2 | Figma prototype rebuilt with 21 linked screens: Register (SRN → PES email) + Verify code (D-19), Ask answer citing an official PES FAQ (D-20), Add tip location picker + Help verify with pin (D-21). Doc `appdocs/ideathon-figma-prototype.md` updated. | N |
+| 2026-10-17 | Merge | Back in this conversation: decided to keep building in `SettleIn_0.1` (A-8; the separate `SettleIn` repo was dropped). New `DATABASE.md` = final design merging IDEATHON section 9 with the database review (D-5 revised; D-22 separate `user_id` + seeded seniors claim their row after the code check; D-23 11 tip categories; D-24 matching in Python; D-25 checklist in browser) and D-19–D-21. IDEATHON section 9, DECISIONS, PLAN (time budget, 0.7, 3.1, 3.2), REQUIREMENTS, CLAUDE.md, AGENTS.md, TEAM_TASKS, READMEs updated. | N |

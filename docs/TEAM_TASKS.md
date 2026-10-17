@@ -7,13 +7,15 @@ What you collect tonight is what makes our demo feel **real** instead of fake. R
 **Questions? Message Nanditha.**
 
 > 🔄 **Updated 17 Oct.** If you already started your tab, please add these columns:
-> - **Tips:** new column `senior_srn`
+> - **Tips:** new column `senior_srn`; `category` must be one of the 11 names listed in Avani's task
 > - **Buddies:** new column `srn`, and `language` is now `languages` (you can list more than one); `type` and `year` removed (the app reads them from the SRN)
-> - **Places:** use the **8 categories** listed in Chag's task
+> - **Places:** use the **8 categories** listed in Chag's task; `walk_time` is now `walk_minutes` (just the number, e.g. `5`)
 > - **Plan:** new column `for` (`all`, `hostel` or `pg`)
 > - **Emergency:** new row for the nearest hospital
 >
-> Why: the app now has real accounts (email + SRN + password), and a senior is recognised from the year in their SRN.
+> - **FAQs:** new tab for official PES FAQs (Samaira, Task 4)
+>
+> Why: the app now has real accounts (SRN + password, verified through the `<SRN>@stu.pes.edu` email), a senior is recognised from the year in their SRN, and Ask SettleIn also answers from official PES FAQs.
 
 ---
 
@@ -23,7 +25,7 @@ What you collect tonight is what makes our demo feel **real** instead of fake. R
 |-----|-----------|-------------|
 | **Everyone** | GitHub account + shared sheet access | 10 min |
 | **Avani** | Supabase account + collect 20 senior tips | 1 hour |
-| **Samaira** | Gemini API key + list of fresher questions + buddy profiles | 1 hour |
+| **Samaira** | Gemini API key + fresher questions + buddy profiles + official PES FAQs | 1 h 45 min |
 | **Chag** | 15 places near campus with map locations | 1 hour |
 | **Anushka** | 7-day plan content (Day 1 to Day 7) | 45 min |
 | **Nanditha** | Emergency numbers + check hackathon rules + create shared sheet | 45 min |
@@ -81,6 +83,8 @@ These are the heart of our app. Our AI only answers from these tips.
 > "Hi! We're building an app for freshers at a hackathon. Could you share 3–4 tips you wish you knew in your first week? (food, printing, SIM, metro, hostel, anything)"
 
 **Topics to cover (try to get at least 1 of each):** cheap food/mess · printing/xerox · SIM card · UPI/bank · metro/bus · hostel problems (water, Wi-Fi) · pharmacy/doctor · stationery · college portal/ID card · laundry
+
+**`category` must be exactly one of these 11 names** (the AI uses them to find tips): `Food`, `Print`, `SIM`, `Money`, `Transport`, `Hostel`, `Health`, `Shopping`, `College`, `Laundry`, `Other`
 
 **Fill in the "Tips" tab:**
 
@@ -146,6 +150,22 @@ For the **Hometown Buddy** feature. Collect **8–10 profiles** (seniors + fresh
 
 Try to have at least **2 states with both a senior and a fresher** (e.g. Kerala, Andhra Pradesh, Bihar), so the demo shows matches. Matching also works across states if people share a language.
 
+### Task 4: Official PES FAQs (45 min)
+
+Ask SettleIn will also answer college-rule questions (ID card, attendance, fees, portal, hostel rules) from **official PES answers**, labelled "Official PES FAQ".
+
+Collect **20–30 FAQs** from **official PES University pages only** (pes.edu FAQ pages, student handbook, admission pages). ❌ Not from WhatsApp, Quora or seniors: those go in Tips.
+
+**Fill in the "FAQs" tab:**
+
+| question | answer | topic | keywords | source_url | checked_on |
+|----------|--------|-------|----------|------------|------------|
+| What do I do if I lose my ID card? | (copy the official answer) | ID card | lost id, identity card, id card | (link to the page) | 2026-10-17 |
+
+- **source_url** is required: no link, no FAQ.
+- **keywords:** other words a fresher might type for the same thing, separated by commas.
+- Keep the official wording; only shorten very long answers.
+
 ---
 
 ## Chag
@@ -181,9 +201,11 @@ These will appear as pins on our **Student Map**.
 
 **Fill in the "Places" tab:**
 
-| name | category | latitude | longitude | timings | walk_time | senior_tip |
-|------|----------|----------|-----------|---------|-----------|------------|
-| Sri Sai Xerox | Print & xerox | 12.9345 | 77.5352 | 8 AM – 9 PM | 5 min | Colour print ₹10, ask for student rate |
+| name | category | latitude | longitude | timings | walk_minutes | senior_tip |
+|------|----------|----------|-----------|---------|--------------|------------|
+| Sri Sai Xerox | Print & xerox | 12.9345 | 77.5352 | 8 AM – 9 PM | 5 | Colour print ₹10, ask for student rate |
+
+`walk_minutes`: walking time from the campus main gate, as a plain number of minutes.
 
 (Example numbers only. Use the real ones!)
 
@@ -248,7 +270,7 @@ This becomes the day-by-day checklist for a fresher. Think: *"What should a fres
 ### Task 3: Create and share the Google Sheet (10 min)
 1. Go to **https://sheets.google.com** → **Blank spreadsheet**
 2. Name it **SettleIn Data**
-3. Create tabs: `Places`, `Tips`, `Plan`, `Buddies`, `Emergency`, `Questions`
+3. Create tabs: `Places`, `Tips`, `Plan`, `Buddies`, `Emergency`, `Questions`, `FAQs`
 4. Copy the column headers from this file into row 1 of each tab
 5. Click **Share** → "Anyone with the link" → **Editor** → copy the link to the team group
 

@@ -1,5 +1,5 @@
 -- ⚠️ OLD DRAFT, DO NOT RUN: will be replaced in step 0.7 with the new design
--- (students linked to login accounts, tip_votes, places...). See docs/DECISIONS.md.
+-- from docs/DATABASE.md (students with user_id, places, tips, tip_votes, official_faqs...).
 --
 -- schema.sql: the database design for SettleIn (Supabase / PostgreSQL).
 -- It creates every table the backend uses. Run it once in the Supabase

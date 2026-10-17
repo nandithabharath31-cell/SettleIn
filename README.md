@@ -11,12 +11,12 @@ Built by **Team MOSAIC** (PES University) for **Mystara 2.0 — Open Innovation*
 |--------|---------|--------------|
 | Settle | First 7 Days | Day-by-day checklist: what to do, where, what to carry |
 | Settle | Student Map | Places seniors recommend near campus, plus metro and bus stops |
-| Solve | Ask SettleIn | AI chat that answers only from verified senior tips |
+| Solve | Ask SettleIn | AI chat that answers only from verified senior tips and official PES FAQs |
 | Solve | Emergency Card | Official emergency numbers, one tap, no login |
 | Belong | Senior Tips | Seniors post tips; 3 other seniors confirm before the AI can use them |
 | Belong | Hometown Buddy | Meet seniors and freshers from your home state through in-app chat |
 
-**Accounts:** students register with email, SRN and password. The year in the SRN tells the app who is a senior; seniors also get a **Contribute** tab to post and verify tips. Only the Emergency Card works without logging in.
+**Accounts (fully authenticated):** students register with their **SRN and a password**. Their PES email `<SRN>@stu.pes.edu` is filled in automatically and must be proven with a **6-digit code** before the account works. The year in the SRN tells the app who is a senior; seniors also get a **Contribute** tab to post and verify tips. Only the Emergency Card works without logging in.
 
 ## Tech stack
 | Part | Using |
@@ -25,7 +25,7 @@ Built by **Team MOSAIC** (PES University) for **Mystara 2.0 — Open Innovation*
 | Maps | React Leaflet + OpenStreetMap (free, no API key) |
 | Backend | FastAPI (Python) |
 | Database | Supabase (PostgreSQL) |
-| Login | Supabase Auth (email + password), through our backend |
+| Login | Supabase Auth (PES email + password, 6-digit email code), through our backend |
 | AI | Google Gemini Flash |
 
 ## How the parts connect
@@ -88,6 +88,8 @@ The Supabase secret key gives full access to the database, so it only ever goes 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): build checklist and progress log
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): every promise in the pitch deck and which step builds it
+- [docs/DATABASE.md](docs/DATABASE.md): database design (tables, views, rules)
+- [docs/IDEATHON.md](docs/IDEATHON.md): ideathon brief for judges (architecture, diagrams, demo script)
 - [docs/DECISIONS.md](docs/DECISIONS.md): design decisions and why we made them
 - [docs/appdocs/](docs/appdocs/): one explainer per completed step
 - [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md): pre-hackathon data collection tasks

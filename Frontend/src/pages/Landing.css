@@ -1,0 +1,612 @@
+/*
+  Landing.css: styles for the public landing page (pages/Landing.jsx).
+  Colours come from the prototype (docs/PROTOTYPE.md): navy, amber, cream, red.
+  The @media block at the end stacks everything into one column on phones.
+*/
+
+.landing {
+  overflow-x: hidden;
+  --navy: #151e2c;
+  --navy-2: #1f2a3c;
+  --amber: #f4a73b;
+  --cream: #f7f2ea;
+  --red: #e11d48;
+  --ink: #151e2c;
+  --muted: #5b6474;
+
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.landing h1,
+.landing h2 {
+  font-family: "Fraunces", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.landing button {
+  font-family: inherit;
+}
+
+/* Buttons */
+
+.landing .btn-amber,
+.landing .btn-outline {
+  border-radius: 10px;
+  padding: 13px 20px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.landing .btn-amber {
+  background: var(--amber);
+  color: var(--navy);
+  border: 1px solid var(--amber);
+}
+
+.landing .btn-amber:hover {
+  background: #f7b858;
+}
+
+.landing .btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #4a5568;
+}
+
+.landing .btn-outline:hover {
+  border-color: #fff;
+}
+
+.landing .btn-small {
+  padding: 9px 16px;
+  font-size: 14px;
+}
+
+/* HERO */
+
+.landing-hero {
+  position: relative;
+  background-color: var(--navy);
+  /* A faint dot grid, drawn with a repeating radial gradient */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #fff;
+  padding: 0 40px;
+  overflow: hidden;
+}
+
+.landing-nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+}
+
+.landing-logo {
+  font-weight: 800;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.landing-logo span:not(.logo-pin) {
+  color: var(--amber);
+  margin-left: -6px;
+}
+
+.landing-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.landing-nav-links a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.nav-emergency,
+.nav-plain {
+  background: none;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  padding: 0;
+}
+
+.nav-emergency {
+  color: #fb7185;
+}
+
+.hero-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
+  align-items: center;
+  padding: 50px 0 20px;
+}
+
+/* min-width: 0 lets grid columns shrink on small screens instead of overflowing */
+.hero-grid > *,
+.landing .card-grid > *,
+.landing .problem > * {
+  min-width: 0;
+}
+
+.hero-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.landing-hero h1 {
+  font-size: clamp(42px, 6vw, 78px);
+  line-height: 1.02;
+  margin: 22px 0;
+}
+
+.landing-hero h1 span {
+  color: var(--amber);
+}
+
+.hero-text {
+  font-size: 18px;
+  line-height: 1.55;
+  color: #cbd2dc;
+  max-width: 560px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0 16px;
+}
+
+.hero-links {
+  font-size: 14px;
+  color: #cbd2dc;
+}
+
+.hero-links button,
+.hero-links a {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--amber);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+/* Pretend phone with an Ask SettleIn chat */
+
+.landing .phone-wrap {
+  position: relative;
+  justify-self: center;
+}
+
+.landing .phone {
+  width: 380px;
+  max-width: 100%;
+  background: #f7f2ea;
+  color: var(--ink);
+  border: 10px solid #2a3547;
+  border-radius: 30px;
+  padding: 18px;
+  font-size: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.landing .phone-title {
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.landing .bubble {
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.landing .bubble-me {
+  background: var(--amber);
+  margin-left: 70px;
+  border-bottom-right-radius: 4px;
+}
+
+.landing .bubble-bot {
+  background: #fff;
+  margin-right: 50px;
+  border-bottom-left-radius: 4px;
+}
+
+.landing .phone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.landing .phone-chips span {
+  border: 1px solid #d8d2c6;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  background: #fff;
+}
+
+.landing .phone-chips .chip-amber {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.landing .phone-input {
+  background: #fff;
+  border-radius: 999px;
+  padding: 10px 14px;
+  color: #9aa1ab;
+}
+
+.landing .phone-toast {
+  position: absolute;
+  left: -60px;
+  bottom: 24px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.landing .phone-toast small {
+  color: var(--muted);
+}
+
+.skyline {
+  display: block;
+  width: calc(100% + 80px);
+  height: 200px;
+  margin: 20px -40px 0;
+}
+
+/* SECTIONS */
+
+.landing-body {
+  padding: 0 40px;
+}
+
+.landing-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 0;
+}
+
+.landing-section h2 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.15;
+  margin-bottom: 30px;
+}
+
+.landing .kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #b7791f;
+  margin-bottom: 10px;
+}
+
+.landing .kicker.light {
+  color: #ffe4e6;
+}
+
+.landing .problem {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: start;
+}
+
+.landing .priya-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  line-height: 1.55;
+  box-shadow: 0 6px 24px rgba(21, 30, 44, 0.06);
+}
+
+.landing .priya-card p:not(.kicker) {
+  color: var(--muted);
+}
+
+/* Card grids (3, 4 or 5 columns) */
+
+.landing .card-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.landing .card-grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.landing .card-grid.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.landing .card-grid.five {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.landing .l-card {
+  border-radius: 14px;
+  padding: 24px;
+  line-height: 1.5;
+}
+
+.landing .l-card.navy {
+  background: var(--navy);
+  color: #fff;
+}
+
+.landing .l-card.navy p,
+.landing .l-card.navy li {
+  color: #cbd2dc;
+}
+
+.landing .l-card.amber {
+  background: var(--amber);
+  color: var(--navy);
+}
+
+.landing .l-card h3 {
+  font-size: 26px;
+  margin: 12px 0 2px;
+}
+
+.landing .l-card h3.small {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.landing .l-card-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+.landing .l-card.amber .l-card-tag {
+  color: var(--navy);
+}
+
+.landing .l-card ul {
+  padding-left: 18px;
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+
+.landing .l-card li + li {
+  margin-top: 10px;
+}
+
+.landing .l-card p {
+  font-size: 14px;
+}
+
+.landing .l-card-icon {
+  font-size: 22px;
+}
+
+.landing .l-card-icon.round {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.landing .l-card.amber .l-card-icon.round {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+/* How it works */
+
+.landing-white {
+  background: #fff;
+  padding: 0 40px;
+}
+
+.landing .step h4 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+}
+
+.landing .step p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.landing .step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Safety chips */
+
+.landing .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 36px;
+}
+
+.landing .chips span {
+  background: #fff;
+  border: 1px solid #e3ddd1;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.landing .chips span.dark {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.landing .chips span.amber {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+/* Emergency banner */
+
+.landing .emergency-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--red);
+  color: #fff;
+  border-radius: 14px;
+  padding: 26px 28px;
+  font-size: 18px;
+}
+
+.landing .emergency-banner button {
+  background: #fff;
+  color: var(--red);
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Team footer */
+
+.landing-team {
+  background: var(--navy);
+  color: #fff;
+  padding: 0 40px;
+}
+
+.landing .team-dept {
+  color: #9aa4b2;
+  margin: -20px 0 30px;
+}
+
+.landing .team-card {
+  background: var(--navy-2);
+  border: 1px solid #2c384c;
+  border-radius: 12px;
+  padding: 18px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.landing .team-card span {
+  color: var(--amber);
+  font-size: 14px;
+}
+
+.landing .team-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 50px;
+  padding-top: 30px;
+  border-top: 1px solid #2c384c;
+  font-size: 20px;
+}
+
+.landing .team-note {
+  color: #9aa4b2;
+  font-size: 12px;
+  margin-top: 30px;
+}
+
+/* PHONES AND TABLETS: one column, smaller padding */
+
+@media (max-width: 900px) {
+  .hero-grid,
+  .landing .problem {
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid.three,
+  .landing .card-grid.four,
+  .landing .card-grid.five {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .phone-toast {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-hero,
+  .landing-body,
+  .landing-white,
+  .landing-team {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .skyline {
+    width: calc(100% + 32px);
+    margin: 20px -16px 0;
+  }
+
+  .landing-nav-links a,
+  .nav-emergency {
+    display: none;
+  }
+
+  .landing-nav-links {
+    gap: 12px;
+  }
+
+  .card-grid.three,
+  .landing .card-grid.four,
+  .landing .card-grid.five {
+    grid-template-columns: 1fr;
+  }
+
+  .emergency-banner,
+  .landing .team-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

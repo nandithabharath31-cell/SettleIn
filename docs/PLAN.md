@@ -12,7 +12,83 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 > **Hackathon (2026-10-17):** we keep building in this repo (A-8). Login is **fully authenticated**: SRN + password, email `<SRN>@stu.pes.edu` proven with a 6-digit code (D-19). Database design final in [DATABASE.md](DATABASE.md).
 
-## Time budget (24 hours)
+> **Final sprint (2026-10-17, evening): 3 hours to a working app, 6 hours hard stop.** This replaces the old 24-hour phases. Login now follows the Project Explanation PDF (D-26): **our own backend** does sign-up, the 6-digit email code, bcrypt password hashing and JWT login tokens; data lives in **SQLite locally** and switches to **Supabase PostgreSQL** with one setting (`DATABASE_URL`). Every screen follows the prototype: **read [PROTOTYPE.md](PROTOTYPE.md) before each step.**
+
+## Sprint plan (3 hours)
+Build in this order. Each step ends with something you can click. Times are targets; if a step runs 15 min over, use the cut list.
+
+| Step | What | Target | Done by |
+|------|------|--------|---------|
+| S0 | Landing page like the prototype + docs | 15 min | 0:15 |
+| S1 | Backend core: database + demo data | 25 min | 0:40 |
+| S2 | Authenticated login: register, code, login, onboarding | 40 min | 1:20 |
+| S3 | Home (fresher/senior), Emergency Card, First 7 Days | 20 min | 1:40 |
+| S4 | Student Map | 15 min | 1:55 |
+| S5 | Senior Tips + verify + Ask SettleIn (RAG) | 35 min | 2:30 |
+| S6 | Hometown Buddy + chat | 20 min | 2:50 |
+| S7 | Polish, demo script, docs | 10 min | 3:00 |
+
+### S0 Landing page (N)
+- [x] S0.1 `docs/PROTOTYPE.md`: prototype link, screen → step table, visual style; screenshot in `docs/prototype/`
+- [x] S0.2 Landing page (`src/pages/Landing.jsx`): navy hero, "Find your way. Find your people. Feel at home.", fresher/senior buttons, Ask SettleIn phone mock, Bengaluru skyline, problem (Meet Priya), 3 pillars, how it works, 4 signature features + safety chips, red Emergency Card banner, team. Opens first; buttons lead into the app
+- [x] S0.3 App re-themed to the prototype colours (navy, amber, cream; Fraunces headings)
+
+### S1 Backend core (A)
+- [x] S1.1 `requirements.txt`: add `sqlalchemy`, `pyjwt`, `bcrypt`, `python-dotenv`, `httpx` (all ship Windows wheels)
+- [x] S1.2 `Backend/app/db.py`: SQLAlchemy tables `users`, `email_otps`, `places`, `tips`, `tip_votes`, `plan_progress`, `buddy_requests`, `messages`. SQLite file `Backend/data/settlein.db` by default; `DATABASE_URL` → Supabase
+- [x] S1.3 `Backend/app/seed.py`: demo fresher **Priya** `PES1UG26CS999@stu.pes.edu` / `demo1234`, demo senior **Anjali** `PES1UG24CS101` / `senior1234`, 3 more seniors (so 3 votes can verify a tip), ~12 places, ~15 tips (most verified). Runs on first start
+- [x] S1.4 All routes under `/api/...`; `GET /api/health` checks the database
+
+### S2 Authenticated login (A + N) [D-1, D-19, D-26]
+- [x] S2.1 `Backend/app/pes.py`: SRN check `^PES[12](UG|PG)\d{2}[A-Z]{2}\d{3}$` → campus, intake year, branch (CS, AM, EC, EE, ME, BT), role (`26` = fresher, `23`–`25` = senior, future = rejected)
+- [x] S2.2 `POST /api/auth/register`: name, SRN, password (8+ chars, a letter and a number), hostel/PG, home state, language → user saved **unverified**, bcrypt hash, 6-digit code emailed to `<SRN>@stu.pes.edu` (SMTP if set; otherwise **demo mode prints the code in the backend console**)
+- [x] S2.3 `POST /api/auth/verify`: code right (10-min expiry, 5 tries) → account active → JWT returned. `POST /api/auth/resend` (after 60 s)
+- [x] S2.4 `POST /api/auth/login` (SRN or PES email + password; unverified → "Enter the code we sent"), `GET /api/me`, `PUT /api/me` (role/year/branch can't be changed)
+- [x] S2.5 Frontend: Login, Register (role/year/branch badges appear as the SRN is typed, email filled in), Verify (6 boxes), onboarding fields inside Register. Token kept in `localStorage`, sent as `Authorization: Bearer …`; logout. Every page except Landing and Emergency Card needs login
+
+### S3 Settle basics (N)
+- [x] S3.1 Home: fresher dashboard (next plan task, Ask box, buddy status) and senior dashboard (tips to verify, buddy requests), profile chip "Fresher" / "Senior · 3rd yr"
+- [x] S3.2 Emergency Card (no login): 112, 108, 1800-180-5522 anti-ragging, 1091 women's helpline, campus security + health centre (`TODO: verify`), save warden/PG number on the device, **Share my location** (Google Maps link)
+- [x] S3.3 First 7 Days: Day 1–7 tasks (hostel/PG variants), where to go, what to carry, senior tip, **Show on map**; ticks saved per account (`plan_progress`)
+
+### S4 Student Map (C)
+- [x] S4.1 `npm install leaflet react-leaflet`; `GET /api/places`; map centred on PES RR campus; filters Food, Print, Health, Metro, Bus; pin popup with tip, walking time, **Directions** (Google Maps link)
+
+### S5 Senior Tips + Ask SettleIn (A + S + N)
+- [x] S5.1 `GET /api/tips` (verified + unverified badges), `POST /api/tips` (seniors only, 403 for freshers; blocks phone numbers, links, UPI IDs), `POST /api/tips/{id}/vote` (True / Not true / Outdated, never your own, one each), `POST /api/tips/{id}/report`. Verified = 3 senior "True" votes; 3 reports hide it
+- [x] S5.2 Senior Tips page (everyone) + senior **Contribute**: Add tip (category + pick a place), Help verify list, My tips
+- [x] S5.3 `POST /api/ask`: emergency words → "Open Emergency Card"; keyword retrieval over **verified** tips (synonyms: xerox→print, chemist→pharmacy, BMTC→bus); nothing matches → "No verified tip yet" (no AI call); else top 3 tips → Gemini Flash with the strict prompt → answer with [1] citations; Gemini fails → quote the best tip
+- [x] S5.4 Ask SettleIn chat page: suggested questions, answer + source cards ("Tip by Anjali · Verified by 3 seniors"), Show on map
+
+### S6 Hometown Buddy (A + N)
+- [x] S6.1 `GET /api/buddies` (opted-in, scored home state 3 + language 2 + branch 1), `POST /api/buddies/request` (freshers only send; a senior accepts at most 3), `POST /api/buddies/{id}/accept|decline|block`
+- [x] S6.2 `GET/POST /api/chats/{request_id}/messages` (only the two people; same safety filter); chat page asks for new messages every 3 s
+
+### S6b Mystery feature: PES faculty class tips (D-30)
+- [x] S6b.1 Faculty sign-up with official `name@pes.edu` email (no spaces; `@stu.pes.edu` rejected) + 6-digit code + new SettleIn password; role `faculty`
+- [x] S6b.2 `class_tips` table + `/api/class-tips` (faculty post/delete, everyone reads by subject); Class Tips page; faculty Home; Ask SettleIn cites class tips as "PES faculty"
+
+### S7 Polish (N + AA)
+- [x] S7.1 Mobile check at 360 px; `docs/DEMO.md` (follow the 3 stories in PROTOTYPE.md); appdocs for each step; progress log
+
+**Checkpoint at 1:40:** landing, login with a real code, Home, Emergency Card and 7-day plan work. **Checkpoint at 2:30:** Ask SettleIn answers from a verified tip.
+
+## If you run short on time, cut in this order
+1. Deployment (demo on localhost)
+2. Official PES FAQs (prototype screen 09) and Gemini embeddings (keyword retrieval only)
+3. Location picker: keep "pick an existing place"; no drop-a-pin
+4. Report & Block buttons
+5. Buddy chat (keep list + request + accept)
+6. Show on map links
+7. Real email sending: demo mode prints the code in the console (the code check itself is **never** switched off)
+
+**Never cut:** authenticated login with the code check, Emergency Card official numbers, Ask SettleIn answering only from verified tips, 3-senior verification.
+
+<details>
+<summary>Old 24-hour plan (superseded by the sprint above; kept for history)</summary>
+
+
+### Time budget (24 hours)
 | Phase | Budget | Aim to finish by |
 |-------|--------|------------------|
 | 0 Remaining setup (0.7–0.9) | ~2 h | hour 2 |
@@ -27,7 +103,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 ---
 
-## Phase 0: Setup
+### Phase 0: Setup
 
 - [x] 0.0 Walkthrough of the existing frontend code (understand what ChatGPT generated) (N)
 - [ ] 0.1 Everyone can run the frontend: `cd Frontend` → `npm install` → `npm run dev` (N). *Works on N's laptop; teammates confirm after 0.2*
@@ -40,7 +116,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [ ] 0.8 Backend connects to Supabase (`supabase` + `python-dotenv` libraries) and reads once: `GET /health/db` (A)
 - [ ] 0.9 **Email codes set up** (D-19): team Gmail + Google app password as Supabase custom SMTP; "Confirm signup" email shows the 6-digit code; code expires after 10 min; password rule (8+ characters, letters and digits) in Supabase Auth settings. Test that a code reaches a real `@stu.pes.edu` inbox (A + N, *proposed*)
 
-## Phase 1: Accounts (registration and login, D-1, D-17)
+### Phase 1: Accounts (registration and login, D-1, D-17)
 
 - [ ] 1.1 **Register** API + page: student types **SRN + password**; email `<SRN>@stu.pes.edu` is filled in automatically → backend checks the SRN format and password rule, asks Supabase Auth to create the account and email a 6-digit code (ID-1, ID-5, ID-9, D-19) (A + N, *proposed*)
 - [ ] 1.1b **Verify code** page + API: 6 boxes for the code, "Resend code" after 60 s; when the code is right, the backend creates the `students` row and logs the student in. Demo accounts are created pre-confirmed in the Supabase dashboard (ID-8, D-19) (A + N, *proposed*)
@@ -50,7 +126,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 **Checkpoint:** register, log in, fill onboarding, and see the right view.
 
-## Phase 2: Quick visible features
+### Phase 2: Quick visible features
 
 - [ ] 2.1 **Emergency Card** page: 112, 108, campus security, warden/PG owner, health centre, nearest hospital, anti-ragging. Tap to call. Opens without login. `src/data/emergency.json`, local permanently (EM-1–4) (N; C verifies numbers)
 - [ ] 2.2 **Emergency Card extras**: 3 personal contacts (saved in the browser), 4 what-to-do cards (medical, lost phone/wallet, ragging/harassment, unsafe at night), **Share my location** (one-time location → WhatsApp with a Google Maps link) (EM-5–7, D-11) (N, *proposed*)
@@ -61,7 +137,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 **Checkpoint:** 3 of 6 features demo-able, behind login.
 
-## Phase 3: Senior Tips and Ask SettleIn
+### Phase 3: Senior Tips and Ask SettleIn
 
 - [ ] 3.1 Seed ~20 realistic tips in `seed.sql` with their seniors as students **without a login** (they can claim their row later, D-22), plus **3 demo senior accounts** created pre-confirmed for voting in the demo (ST-13, D-14, D-15, D-19) (whole team)
 - [ ] 3.1b **Official PES FAQs**: collect ~20–30 FAQs from official PES pages into the "FAQs" sheet tab (question, answer, topic, keywords, source link, date checked) → `official_faqs` in `seed.sql` (AI-9, D-20) (S + C, *proposed*)
@@ -74,7 +150,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 **Checkpoint:** 5 of 6 features, including the AI.
 
-## Phase 4: Belong (Hometown Buddy, D-8, D-9)
+### Phase 4: Belong (Hometown Buddy, D-8, D-9)
 
 - [ ] 4.1 **Buddy matching**: `GET /buddies` → two lists, seniors (up to 3) and freshers (up to 5), opted-in students only, scored home state 3 + each shared language 2 + branch 1 (BD-1–3) (A + N)
 - [ ] 4.2 **Say hi** → request → accept. Seniors can't send the first request; a senior accepts at most 3 freshers. Seniors accept requests in the Contribute tab. No phone numbers shown (BD-4–6) (A + N)
@@ -82,7 +158,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 - [ ] 4.4 **Report & Block**: a reported student leaves the buddy pool; anti-ragging button opens the Emergency Card (BD-7, BD-8) (A + N, *proposed*)
 - [ ] 4.5 (Optional) Supabase Realtime for instant chat (BD-10)
 
-## Phase 5: Polish and pitch
+### Phase 5: Polish and pitch
 
 - [ ] 5.1 Mobile-friendly check (AA)
 - [ ] 5.2 Deploy: frontend on Vercel, backend on Render (optional; localhost demo is OK) (TE-5)
@@ -92,7 +168,7 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 
 ---
 
-## If you run short on time, cut in this order
+### If you run short on time, cut in this order
 1. Deployment (demo on localhost)
 2. Realtime chat (4.5)
 3. Emergency Card extras (2.2)
@@ -103,6 +179,8 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 8. If email codes fail at the event: demo with the pre-verified demo accounts (never switch off the code check in the app)
 
 **Never cut:** registration and login, onboarding, Ask SettleIn (your AI feature), Senior Tips with votes in Supabase, and the Emergency Card's official numbers.
+
+</details>
 
 ## Progress log
 | Time | Step | What got done | Who |
@@ -122,3 +200,10 @@ Owners from the team slide: **N** = Nanditha (lead/frontend), **A** = Avani (bac
 | 2026-10-17 | Decisions | D-19 (PES email `<SRN>@stu.pes.edu` + 6-digit code + password rule), D-20 (official PES FAQs as a labelled source for Ask SettleIn), D-21 (exact tip location: pick place / drop pin / current location, 2 km limit, pin live after Verified) agreed. New steps 0.9, 1.1b, 3.1b; steps 0.7, 1.1, 1.2, 2.4, 3.4, 3.5, 3.6, 5.4 and the cut order updated. REQUIREMENTS, IDEATHON, CLAUDE.md, README, TEAM_TASKS updated. | N |
 | 2026-10-17 | Ideathon prototype v2 | Figma prototype rebuilt with 21 linked screens: Register (SRN → PES email) + Verify code (D-19), Ask answer citing an official PES FAQ (D-20), Add tip location picker + Help verify with pin (D-21). Doc `appdocs/ideathon-figma-prototype.md` updated. | N |
 | 2026-10-17 | Merge | Back in this conversation: decided to keep building in `SettleIn_0.1` (A-8; the separate `SettleIn` repo was dropped). New `DATABASE.md` = final design merging IDEATHON section 9 with the database review (D-5 revised; D-22 separate `user_id` + seeded seniors claim their row after the code check; D-23 11 tip categories; D-24 matching in Python; D-25 checklist in browser) and D-19–D-21. IDEATHON section 9, DECISIONS, PLAN (time budget, 0.7, 3.1, 3.2), REQUIREMENTS, CLAUDE.md, AGENTS.md, TEAM_TASKS, READMEs updated. | N |
+| 2026-10-17 | Sprint plan | 3-hour sprint (S0–S7) replaces the 24-hour phases. Login and database follow the Project Explanation PDF (D-26: own auth with bcrypt + JWT + 6-digit code, SQLite locally / Supabase via `DATABASE_URL`). New `docs/PROTOTYPE.md` (Figma link, screen → step table, visual style) and `docs/prototype/landing-page.png`. | N |
+| 2026-10-17 | S0 | Landing page built to match the prototype (`src/pages/Landing.jsx`, `Landing.css`); app re-themed navy/amber/cream with Fraunces headings. Doc: `appdocs/S0-landing-page.md` | N |
+| 2026-10-17 | S1 + S2 | Backend rebuilt in `Backend/app/`: SQLAlchemy tables (SQLite locally, Supabase via `DATABASE_URL`), demo seed (Priya / Anjali + 4 more, 12 sample places, 15 tips, 13 verified), SRN rules, bcrypt passwords, 6-digit codes (SMTP or console demo mode), JWT login, `/api/auth/*`, `/api/me`, `/api/health`. Frontend: Login, Register (SRN badges, password checklist, onboarding), Verify (6 boxes, resend after 60 s), profile chip + log out, login required except Landing/Emergency Card. 18 API checks + browser click-through pass. Doc: `appdocs/S1-S2-login.md` | N + A |
+| 2026-10-17 | Docs + fix | Fixed `WinError 10013` (port 8000 used by another SettleIn copy): backend on 8001 + `Frontend/.env.local` with `VITE_API_URL`. New `python -m app.test_email` to test real email. All docs brought in line with D-26 and the sprint: README (run steps, demo logins, ports, email), CLAUDE/AGENTS, Frontend README, REQUIREMENTS (ID-1/3/5/7/8/9 done in S2, step-number map), DATABASE/IDEATHON/DECISIONS (superseded notes), TEAM_TASKS (sprint jobs), PROTOTYPE (status), S1-S2 doc (turn on real emails). | N |
+| 2026-10-17 | Email via PES Outlook | Codes can be sent from a `@stu.pes.edu` account: backend picks smtp.office365.com:587 + STARTTLS for Microsoft accounts (Gmail stays 465). Checked: stu.pes.edu mail is Microsoft 365 and its server offers LOGIN + XOAUTH2. Sending failures now show a friendly 502 to the student and the real reason in the backend log; `test_email` explains Microsoft errors (5.7.139 = PES has SMTP AUTH off). Docs: S1-S2 "Option A", `.env.example`, README, D-26. | N |
+| 2026-10-17 | No PES passwords | Team lead's rule: never use a real PES password. Register/Login now say "Create a SettleIn password. Never use your PES password here"; Verify says "Check your PES Outlook". Backend refuses an `@pes.edu` sender; codes are sent from a separate team mailbox (Outlook.com via smtp.office365.com:587, or Gmail) to the student's PES Outlook inbox. Docs: S1-S2 (flow diagram + Options A/B), `.env.example`, README, D-26, CLAUDE/AGENTS. | N |
+| 2026-10-18 | S3–S7 + mystery | Complete working app following the prototype: database from `docs/database` (D-29) with the team's CSV data, Supabase SQL + auto-create via `DATABASE_URL`, Home (fresher/senior/faculty), Emergency Card, First 7 Days, Student Map (Leaflet), Ask SettleIn (RAG, optional Gemini), Senior Tips + Contribute (verify/add/my tips), Hometown Buddy + chat, and the mystery feature: PES faculty class tips (D-30). 57 API + 30 browser checks pass. Docs: `appdocs/S3-S6-full-app.md`, `DEMO.md`. | N |

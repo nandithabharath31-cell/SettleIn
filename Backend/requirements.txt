@@ -1,4 +1,11 @@
 # Python libraries the SettleIn backend needs.
 # Install them all with: pip install -r requirements.txt
+# All of them ship ready-made Windows wheels, so no compiler is needed.
 fastapi==0.143.3   # web framework: lets us write API routes in Python
 uvicorn==0.54.0    # server that runs the FastAPI app on http://localhost:8000
+sqlalchemy>=2.0    # talks to the database (SQLite file locally, Supabase PostgreSQL via DATABASE_URL)
+bcrypt>=4.1        # turns passwords into a one-way hash, so we never store the real password
+pyjwt>=2.8         # makes and checks login tokens (JWT)
+python-dotenv>=1.0 # reads secret settings from Backend/.env
+httpx>=0.27        # calls the Gemini API (step S5)
+psycopg[binary]>=3.2  # PostgreSQL driver, only used when DATABASE_URL points at Supabase

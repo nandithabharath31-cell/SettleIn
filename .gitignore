@@ -20,3 +20,5 @@ dist/
 
 # Local development files
 .DS_Store
+# Local SQLite database (demo data is recreated by app/seed.py)
+Backend/data/

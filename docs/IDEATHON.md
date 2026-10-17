@@ -1,5 +1,8 @@
 # SettleIn: Ideathon Round Brief
 
+> ℹ️ **Update 2026-10-17 evening (D-26):** this brief was written for the ideathon round, when login was planned on Supabase Auth. The built app does login in our own FastAPI backend (bcrypt password hashes, 6-digit code by email, JWT tokens) with SQLAlchemy tables (SQLite locally, Supabase PostgreSQL via `DATABASE_URL`). Routes now start with `/api/`. For the current build see [PLAN.md](PLAN.md), [PROTOTYPE.md](PROTOTYPE.md) and [appdocs/S1-S2-login.md](appdocs/S1-S2-login.md).
+
+
 **Team MOSAIC, PES University · Mystara 2.0 · Open Innovation track**
 *Find your way. Find your people. Feel at home.*
 

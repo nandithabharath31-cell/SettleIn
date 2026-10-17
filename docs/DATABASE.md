@@ -1,5 +1,10 @@
 # SettleIn Database Design
 
+> ⚠️ **Superseded by D-26 and D-29.** The design in use is the team's `docs/database/` (01_setup.sql + data CSVs), adapted in `Backend/app/db.py`; Supabase SQL: `Backend/db/supabase_schema.sql`.
+>
+> Earlier note (2026-10-17 evening): This was the Supabase Auth design. The tables actually used are defined in Python in `Backend/app/db.py` (SQLAlchemy): `users` (with bcrypt `password_hash` and `is_verified`), `email_otps`, `places`, `tips`, `tip_votes`, `tip_reports`, `plan_progress`, `buddy_requests`, `messages`. They run on a local SQLite file, or on Supabase PostgreSQL when `DATABASE_URL` is set. The rules below (one vote per senior, 3 votes = Verified, never vote on your own tip, editing resets votes, 3 reports hide a tip) still apply and are enforced in the backend. Kept for history.
+
+
 The approved design for our Supabase (PostgreSQL) database. Step 0.7 turns this into `Backend/db/schema.sql`.
 Approved by Nanditha on 2026-10-17, merging the design review (D-5 revised, D-22 to D-25) with D-19 (PES-email login), D-20 (official FAQs) and D-21 (tip locations). Decisions (D-x) are in [DECISIONS.md](DECISIONS.md); requirement IDs in [REQUIREMENTS.md](REQUIREMENTS.md). [IDEATHON.md](IDEATHON.md) section 9 summarises this file for judges.
 

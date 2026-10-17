@@ -49,7 +49,10 @@ Write one Markdown file per completed step in `docs/appdocs/`, named after the s
 - It's a **demo**: every feature should *work*, even if simplified. A working simple version beats a half-built complex one.
 - Emergency Card: **official numbers only, never AI-generated**. It is stored **locally in the frontend** (not Supabase) so it works offline and without login. Mark any unverified number with `TODO: verify`.
 - Ask SettleIn must answer **only from verified senior tips and official PES FAQs** (`official_faqs`, collected by the team with source links, labelled "Official PES FAQ"; D-20), and say "no tip yet" instead of guessing (without calling Gemini). FAQs are never turned into tips. Emergency questions show the Emergency Card instead of an AI answer, and if Gemini fails the chat lists the matching tips (D-10).
-- **Accounts:** register with **SRN + password**; the email is always `<SRN>@stu.pes.edu` (filled in automatically) and is proven with a **6-digit code** before the account works. Log in with SRN or PES email + password. Password: 8+ characters with a letter and a number. Supabase Auth, called **only by the backend**; codes sent through a team Gmail as custom SMTP. Senior vs fresher comes from the year in the SRN (`UG26` = fresher, older = senior). Every page except the Emergency Card needs login. Passwords live only in Supabase Auth, never in our tables. See D-1, D-17 and D-19 in `docs/DECISIONS.md`.
+- **Accounts (D-26):** register with **SRN + a new SettleIn password** (never the PES password; we never ask for or store PES passwords); the email is always `<SRN>@stu.pes.edu` (filled in automatically) and is proven with a **6-digit code** before the account works. Log in with SRN or PES email + password. Password: 8+ characters with a letter and a number. **Our FastAPI backend** does it all: bcrypt password hash, code delivered to the student's PES Outlook inbox from a separate team mailbox (Outlook.com/Gmail, never a PES account) by SMTP, or printed in the backend console in demo mode, then a **JWT** the frontend sends as `Authorization: Bearer`. Senior vs fresher comes from the year in the SRN (`UG26` = fresher, older = senior). Every page except the Landing page and Emergency Card needs login.
+- **Faculty (D-30, mystery feature):** PES staff sign up with `name@pes.edu` (no spaces; `@stu.pes.edu` rejected) + 6-digit code + new SettleIn password; they post class tips (live without senior votes), shown under Class Tips and cited by Ask SettleIn as "PES faculty".
+- **Database (D-29):** follows `docs/database/` (tables + CSV data), adapted in `Backend/app/db.py`; Supabase SQL in `Backend/db/supabase_schema.sql` (regenerate with `python -m app.make_supabase_sql`).
+- **Prototype (D-28):** before building any screen, open `docs/PROTOTYPE.md` (Figma link, screen → step table, colours) and match it. The final 3-hour sprint plan is steps S0–S7 in `docs/PLAN.md`; the Project Explanation PDF describes the finished app.
 - **Tip locations:** seniors pick an existing place, drop/drag a pin, or use their current location (within 2 km of campus); new pins show on the map only after the tip is Verified (D-21).
 - Never commit secrets. Keys go in `Backend/.env` (already gitignored).
 
@@ -60,17 +63,17 @@ React (Frontend)  --fetch-->  FastAPI (Backend)  --supabase-py-->  Supabase (Pos
                                      |
                                      +-->  Gemini API (for Ask SettleIn)
 ```
-The frontend **never** talks to Supabase or Gemini directly. All data goes through FastAPI, including login: the backend calls Supabase Auth and gives the frontend a session token, which the frontend sends with every request so the backend knows who is asking.
+The frontend **never** talks to Supabase or Gemini directly. All data goes through FastAPI, including login: the backend checks the password and the 6-digit code itself and gives the frontend a JWT token, which the frontend sends with every request so the backend knows who is asking.
 
 ## Tech stack (actual)
 
 | Part | Using | Note |
 |------|-------|------|
-| Frontend | React 19 + Vite, plain CSS (`App.css`) | Slides mention Tailwind/shadcn; we skip them to save time |
+| Frontend | React 19 + Vite, plain CSS (`App.css`, `pages/*.css`); navy/amber theme from the prototype (D-28) | Slides mention Tailwind/shadcn; we skip them to save time |
 | Maps | react-leaflet + OpenStreetMap | Free, no API key |
 | Backend | Python + FastAPI | `Backend/` |
-| Database | Supabase (PostgreSQL) via `supabase` Python client | Schema in `Backend/db/schema.sql`, seed data in `Backend/db/seed.sql` |
-| Login | Supabase Auth: `<SRN>@stu.pes.edu` + password, verified with a 6-digit email code (team Gmail as custom SMTP), through the backend | SRN and profile in our `students` table, linked by `user_id` (D-19, D-22) |
+| Login | Own backend auth: `<SRN>@stu.pes.edu` + password (bcrypt), 6-digit email code (SMTP or console demo mode), JWT tokens (`pyjwt`) | D-26 |
+| Database access | SQLAlchemy: SQLite file locally, Supabase PostgreSQL when `DATABASE_URL` is set | D-26 |
 | AI | Google Gemini Flash API | |
 
 `Backend/.env` holds (template with names only: `Backend/.env.example`, which is committed):
@@ -96,22 +99,31 @@ python -m venv .venv
 .venv\Scripts\activate                 # Windows
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000  # API -> http://localhost:8000/docs
+python -m app.seed --reset             # wipe and refill the demo data
+python -m app.test_email <address>     # check real email sending (needs SMTP_USER/SMTP_PASS)
 ```
+Port 8000 taken (`WinError 10013`, e.g. another SettleIn copy is running)? Use `--port 8001` and put `VITE_API_URL=http://localhost:8001` in `Frontend/.env.local`.
+Demo logins (pre-verified): fresher `PES1UG26CS999` / `demo1234`, senior `PES1UG24CS101` / `senior1234`. With no `SMTP_USER`/`SMTP_PASS` in `.env`, sign-up codes are printed in the backend terminal (demo mode).
 
-Database: paste `Backend/db/schema.sql` (built from `docs/DATABASE.md`), then `Backend/db/seed.sql`, into the Supabase SQL Editor.
+Database: tables are created by `Backend/app/db.py` on startup and filled by `Backend/app/seed.py` (D-26). `Backend/db/schema.sql` is an old draft, not used.
 
 ## Structure
 
 ```
 Frontend/src/
-  App.jsx      # sidebar, dashboard, page switching (useState, not router yet)
-  App.css      # all styles
+  App.jsx      # sidebar, top bar (profile chip, log out), page switching + login guard (useState, not router)
+  App.css      # app styles (pages have their own .css next to them)
+  pes.js       # SRN rules for live badges (backend re-checks)
   data/        # local data: emergency.json (permanent), plan.json (7-day plan); places come from the backend
-  pages/       # one component per feature page
-  api.js       # all fetch calls to the backend in one place (API_URL lives here)
+  pages/       # Landing, Login, Register, RegisterFaculty, Verify, Home, Plan, MapPage, Ask, Tips,
+               # Contribute, ClassTips, Buddy, Chat, Emergency (+ pages.css)
+  api.js       # all fetch calls to the backend; adds the login token; API_URL (or VITE_API_URL)
 Backend/
-  main.py      # FastAPI app, CORS settings and routes (GET /, GET /health so far)
-  db/          # schema.sql, seed.sql
+  main.py      # FastAPI app: CORS, startup (create tables + seed), includes the routers
+  app/         # db.py (tables), pes.py (SRN + faculty email rules), security.py (passwords, codes, tokens),
+               # auth_routes.py, content_routes.py (map, plan, tips, class tips, home), ask.py (RAG),
+               # buddy_routes.py (buddy + chat), helpers.py, seed.py (loads docs/database/data), make_supabase_sql.py
+  db/          # supabase_schema.sql (generated)
 docs/
   PLAN.md          # build checklist + progress log
   REQUIREMENTS.md  # every pitch-deck promise -> which step builds it

@@ -1,5 +1,19 @@
 # Team MOSAIC: Tasks Before the Hackathon
 
+> ## 🚀 Now: the 3-hour build sprint (2026-10-17 evening)
+> The data-collection tasks below are finished or replaced by sample data. The build plan is [PLAN.md](PLAN.md) (steps S0–S7). Every screen follows [PROTOTYPE.md](PROTOTYPE.md).
+>
+> | Who | Sprint job |
+> |-----|-----------|
+> | **Nanditha** | S0 landing ✔️, S2 login pages ✔️, S3 Home / Emergency Card / 7 days, S5 pages, S7 demo |
+> | **Avani** | S1 database ✔️, S2 login API ✔️, S5 tips API, S6 buddy API. **Also: set up real email codes** (team Gmail + app password → `Backend/.env`, test with `python -m app.test_email <PES email>`; steps in `appdocs/S1-S2-login.md`) |
+> | **Samaira** | S5 Ask SettleIn (Gemini key in `Backend/.env` as `GEMINI_API_KEY`) |
+> | **Chag** | S4 Student Map; check the sample places' locations and the Emergency Card numbers |
+> | **Anushka** | S3 First 7 Days content, S7 phone-size check against the prototype |
+>
+> **Try the app:** demo logins Priya `PES1UG26CS999` / `demo1234` (fresher) and Anjali `PES1UG24CS101` / `senior1234` (senior). Running it: see the main [README](../README.md).
+
+
 Hi team! 👋 None of these tasks need coding. They just need a phone or laptop and a little time.
 What you collect tonight is what makes our demo feel **real** instead of fake. Real senior tips and real places are what make us better than ChatGPT or Google Maps.
 

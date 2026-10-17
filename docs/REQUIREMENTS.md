@@ -5,7 +5,9 @@ This is the checklist we design against: **before each step, check the rows it t
 If a design can't keep a promise here, raise it before building, and record the choice in [DECISIONS.md](DECISIONS.md).
 
 Source: `docs/SettleIn by MOSAIC– Mystara 2.0 .pptx`. "S8n" means slide 8, speaker notes.
-Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-25). Database design: [DATABASE.md](DATABASE.md).
+Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-28). Tables in use: `Backend/app/db.py` (D-26).
+
+> **Step numbers:** rows below still use the old 24-hour step numbers. In the 3-hour sprint ([PLAN.md](PLAN.md)) they map to: 0.7–0.9 and 1.1–1.4 → **S1–S2** (accounts) · 2.1–2.3 → **S3** · 2.4–2.6 → **S4** · 3.1–3.7 → **S5** · 4.x → **S6** · 5.x → **S7**. Items on the sprint cut list are marked in D-27.
 
 **Status key**
 - ✅ Planned: a step in [PLAN.md](PLAN.md) builds it (step number shown)
@@ -19,15 +21,15 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-25)
 ## 1. Identity and app structure
 | ID | Requirement | Source | Status |
 |----|-------------|--------|--------|
-| ID-1 | Register with **SRN + password**; the email is `<SRN>@stu.pes.edu`, filled in automatically. Log in with SRN or PES email + password. "Senior" comes from the SRN year (26 = fresher) | S8n, S14, S14n; D-1, D-19, D-22 | ✅ 0.7, 1.1, 1.2 |
+| ID-1 | Register with **SRN + password**; the email is `<SRN>@stu.pes.edu`, filled in automatically. Log in with SRN or PES email + password. "Senior" comes from the SRN year (26 = fresher) | S8n, S14, S14n; D-1, D-19, D-26 | ✔️ S2 |
 | ID-2 | One app, two views: freshers see Plan, Map, Chat, Buddy; seniors also get a **Contribute** tab | S8n; D-2 | ✅ 1.4 |
-| ID-3 | Onboarding: hostel or PG, home state, language, branch | S8 (step 1); D-3 | ✅ 1.3 |
+| ID-3 | Onboarding: hostel or PG, home state, language, branch | S8 (step 1); D-3 | ✔️ S2 (inside Register; branch comes from the SRN) |
 | ID-4 | First week is **personalised** | S9; D-13 | ✅ 2.3 |
-| ID-5 | Only **PES student emails** (`@stu.pes.edu`) that match the SRN can register | S11 (Next), S14n; D-19 | ✅ 1.1 (moved into the MVP, D-19) |
+| ID-5 | Only **PES student emails** (`@stu.pes.edu`) that match the SRN can register | S11 (Next), S14n; D-19 | ✔️ S2 |
 | ID-6 | Emergency Card opens **before** logging in | S5, S8, S8n | ✅ 2.1 |
-| ID-7 | All other pages need login; stay logged in until logout | D-17 | ✅ 1.2 (D-17) |
-| ID-8 | Email proven with a **6-digit code** before the account works; code expires in 10 min, can be resent | D-19 | ✅ 0.9, 1.1b |
-| ID-9 | Password: at least **8 characters with a letter and a number**; repeated wrong attempts slowed down | D-19 | ✅ 0.9, 1.1 |
+| ID-7 | All other pages need login; stay logged in until logout | D-17 | ✔️ S2 (token kept until Log out) |
+| ID-8 | Email proven with a **6-digit code** before the account works; code expires in 10 min, can be resent | D-19, D-26 | ✔️ S2 (codes are emailed once `SMTP_USER`/`SMTP_PASS` are set; until then printed in the backend console) |
+| ID-9 | Password: at least **8 characters with a letter and a number**; repeated wrong attempts slowed down | D-19 | ✔️ S2 for the password rule and max 5 wrong code tries; slowing repeated wrong **login** passwords not built yet |
 
 ## 2. Senior Tips (and the Contribute tab)
 | ID | Requirement | Source | Status |
@@ -36,7 +38,7 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-25)
 | ST-2 | Tip shows senior's name and year, never anonymous | S14, S14n | ✅ 3.3 |
 | ST-3 | Add tip: choose a category and set the **exact location**: pick a place, drop and drag a pin, or use my current location (within 2 km of campus) | S14n; D-7, D-21, D-23 | ✅ 3.4 |
 | ST-3b | Tip limited to **200 characters** | S14n | ✖️ D-6 |
-| ST-4 | Form blocks phone numbers, links, UPI IDs (and naming individuals) | S14, S14n | ✖️ D-6 (Report handles bad tips) |
+| ST-4 | Form blocks phone numbers, links, UPI IDs (and naming individuals) | S14, S14n | ✅ S5 (D-27 reverses D-6) |
 | ST-5 | New tip is **Unverified**; AI ignores it | S14n | ✅ 3.2, 3.5 |
 | ST-6 | **Help verify** list for seniors with **True / Not true / Outdated** buttons | S14n; D-4 | ✅ 3.4 |
 | ST-7 | 3 *other* seniors confirm → Verified. One vote each, **never on your own tip** | S6, S14; D-4 | ✅ 3.2 |
@@ -119,3 +121,11 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-25)
 | DM-1 | Demo: a senior posts a tip, **three** seniors confirm it, a fresher asks and the answer cites it; then Say hi → accept → first message | S11n; D-15 | ✅ 5.3 |
 | DM-2 | Team work split | S2n; D-16 | ✔️ owners stay as in PLAN.md |
 | DM-3 | Pitch deck matches what we built (D-6, D-9, D-14, D-15, D-19 PES login, D-20 FAQs, D-21 senior pins) | audit | ✅ 5.4 |
+
+## Mystery feature (hackathon, 2026-10-18)
+| ID | Requirement | Source | Status |
+|----|-------------|--------|--------|
+| FA-1 | PES staff (official email: name without spaces + `@pes.edu`) can sign up, proven with a 6-digit code | Hackathon mystery brief; D-30 | ✔️ S6b |
+| FA-2 | Faculty give tips on how to take their class (textbooks, separate notebook, etc.) | Hackathon mystery brief; D-30 | ✔️ S6b |
+| FA-3 | Students see class tips by subject, and Ask SettleIn uses them, labelled "PES faculty" | D-30 | ✔️ S6b |
+| FA-4 | Students can't sign up as faculty (`@stu.pes.edu` rejected) | D-30 | ✔️ S6b |

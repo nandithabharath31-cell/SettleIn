@@ -90,6 +90,8 @@ Open the `Local:` address it prints (usually http://localhost:5173). The top bar
 
 **Email codes:** with `SMTP_USER` / `SMTP_PASS` empty in `Backend/.env`, the app runs in **demo mode** and prints each code in the backend terminal. To email real codes to students' PES Outlook inboxes, the backend sends from a **separate team mailbox** (Outlook.com or Gmail, never a PES account or password), see "Turn on real emails" in [docs/appdocs/S1-S2-login.md](docs/appdocs/S1-S2-login.md), then test with `python -m app.test_email <your PES email>`.
 
+**Gemini:** free key from https://aistudio.google.com/apikey → `GEMINI_API_KEY=` in `Backend/.env` → test with `python -m app.test_gemini`. Without a key, Ask SettleIn quotes the best verified tip.
+
 **Secrets** (`Backend/.env`, never committed; names only in `.env.example`): `JWT_SECRET`, `SMTP_USER`, `SMTP_PASS`, `DATABASE_URL` (optional, Supabase), `GEMINI_API_KEY`.
 
 ## Docs

@@ -17,10 +17,11 @@
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 from sqlalchemy import (
     Boolean, DateTime, Float, ForeignKey, Integer, String, Text,
-    UniqueConstraint, create_engine, inspect,
+    UniqueConstraint, create_engine, inspect, text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -28,17 +29,43 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BACKEND_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
 
-DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DATA_DIR / 'settlein.db'}"
-# Supabase shows the URI as postgresql://...; tell SQLAlchemy to use the psycopg driver.
-for prefix in ("postgres://", "postgresql://"):
-    if DATABASE_URL.startswith(prefix):
-        DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(prefix):]
+def clean_database_url(url: str) -> str:
+    """Fixes the two usual problems with a Supabase URI pasted into .env:
+    1. postgresql://  -> postgresql+psycopg://  (tells SQLAlchemy which driver to use)
+    2. special characters in the password (@ # / : ? %) would break the address,
+       e.g. 'pass@123' makes the server look like '123@aws-...'. The password is
+       everything between the first ':' after the user name and the LAST '@',
+       so we split there and encode it (@ -> %40) safely.
+    3. options for other tools, like ?pgbouncer=true, are removed."""
+    url = url.strip().strip('"').strip("'")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg://" + url[len(prefix):]
+    if not url.startswith("postgresql") or "@" not in url:
+        return url
+    scheme, rest = url.split("://", 1)
+    credentials, host_part = rest.rsplit("@", 1)
+    if ":" in credentials:
+        user, password = credentials.split(":", 1)
+        password = quote(unquote(password), safe="")   # unquote first so %40 isn't encoded twice
+        credentials = f"{user}:{password}"
+    # Drop options meant for other tools (e.g. Prisma's ?pgbouncer=true) that psycopg rejects.
+    if "?" in host_part:
+        address, query = host_part.split("?", 1)
+        kept = [q for q in query.split("&") if q.split("=")[0] not in ("pgbouncer", "connection_limit", "pool_timeout")]
+        host_part = address + ("?" + "&".join(kept) if kept else "")
+    return f"{scheme}://{credentials}@{host_part}"
+
+
+DATABASE_URL = clean_database_url(os.getenv("DATABASE_URL") or f"sqlite:///{DATA_DIR / 'settlein.db'}")
 
 # The "engine" is the connection to the database.
 # check_same_thread=False lets FastAPI use the SQLite file from several requests.
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
+    # SQLite: allow use from several requests. PostgreSQL: prepare_threshold=None turns off
+    # "prepared statements", which Supabase's pooler (port 6543, PgBouncer) doesn't support.
+    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {"prepare_threshold": None},
     pool_pre_ping=True,
 )
 
@@ -238,6 +265,12 @@ def create_tables():
     if tables and "class_tips" not in tables:
         Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    if engine.dialect.name == "postgresql":
+        # Supabase: lock every table to the backend only. Row Level Security ON with
+        # no policies = Supabase's public (anon) key can't read or write anything (A-7).
+        with engine.begin() as conn:
+            for table in Base.metadata.sorted_tables:
+                conn.execute(text(f"alter table {table.name} enable row level security"))
 
 
 def get_db():

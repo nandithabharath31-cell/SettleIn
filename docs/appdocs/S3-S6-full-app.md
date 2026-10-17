@@ -59,9 +59,17 @@ Demo logins (login page has one-click buttons):
 
 **Use Supabase instead of the local file:** Supabase → Project Settings → Database → Connection string → **Session pooler** URI. Put it in `Backend/.env` as `DATABASE_URL=postgresql://postgres.<project>:<db-password>@aws-...pooler.supabase.com:5432/postgres` and restart: tables are created and filled automatically. (Or paste `Backend/db/supabase_schema.sql` in the SQL Editor first.)
 
-**Gemini (optional):** put `GEMINI_API_KEY` in `Backend/.env`. Without it, Ask SettleIn quotes the best verified tip.
+**Gemini (optional, step 0.3):**
+1. Go to https://aistudio.google.com/apikey, sign in with a Google account, click **Create API key**, copy it (starts with `AIza`).
+2. In `Backend/.env`: `GEMINI_API_KEY=AIza...` (no quotes, no spaces). Never in `.env.example`, chat or GitHub.
+3. Test: `python -m app.test_gemini` (from `Backend/`, venv active) → it lists the models your key can use and prints a sample answer: "WORKS with gemini-…".
+4. Restart the backend. Ask SettleIn answers now say "Written by Gemini from the sources above".
+`app/gemini.py` asks Google which "flash" models the key can use (Google renames them often) and tries them in order; `GEMINI_MODEL=...` in `.env` forces one. If Gemini fails (no key, quota used up, no internet), the backend log says why and Ask SettleIn quotes the best verified tip instead, so the demo never breaks.
 
 ## Problems we hit and how we fixed them
+- **Supabase: `failed to resolve host '310308@aws-0-...'`** → the database password contained `@`, which a URL reads as "password ends here". `app/db.py` now encodes the password automatically, so any password works.
+- **Supabase: `invalid connection option "pgbouncer"`** → the copied URI ended with `?pgbouncer=true` (meant for other tools). `app/db.py` removes it, and turns off prepared statements so the Transaction pooler (port 6543) works too.
+- **Tables made by the backend had Row Level Security off** → `create_tables()` now switches RLS on for every table in Supabase (13/13), so the public anon key can't read anything.
 - **Landing page hid "Log in" on phones** → only "How it works" is hidden now.
 - **Landing styles leaked into app pages** (shared class names) → landing CSS scoped under `.landing`.
 - **Leaflet's default pin images break with Vite** → emoji pins drawn with `L.divIcon`.

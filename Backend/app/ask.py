@@ -7,16 +7,15 @@
 # 4. Top 3 sources -> Gemini Flash with a strict "use ONLY these sources" instruction.
 # 5. No Gemini key, or Gemini fails -> quote the best source directly (Ask never breaks).
 
-import os
 import re
 
-import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import ClassTip, Place, Tip, UnansweredQuestion, User, get_db
+from .gemini import generate
 from .helpers import author_label, is_fresh
 from .security import current_user
 
@@ -72,11 +71,8 @@ class AskIn(BaseModel):
 
 
 def gemini_answer(question: str, sources: list[dict]) -> str | None:
-    """Asks Gemini to answer ONLY from the numbered sources. Returns its text,
-    'NO_ANSWER', or None if there's no key or every model fails."""
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        return None
+    """Asks Gemini to answer ONLY from the numbered sources (app/gemini.py does the call).
+    Returns its text, 'NO_ANSWER', or None if there's no key or Gemini fails."""
     listing = "\n".join(f"[{s['n']}] ({s['label']}) {s['title']}: {s['body']}" for s in sources)
     prompt = (
         "You are SettleIn, helping a first-year student at PES University, Bengaluru.\n"
@@ -87,23 +83,8 @@ def gemini_answer(question: str, sources: list[dict]) -> str | None:
         "- If the sources do not answer the question, reply exactly: NO_ANSWER\n\n"
         f"Verified sources:\n{listing}\n\nStudent question: {question}"
     )
-    models = [m.strip() for m in os.getenv("GEMINI_MODEL", "gemini-2.5-flash,gemini-2.0-flash,gemini-flash-latest").split(",")]
-    for model in models:
-        try:
-            r = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                params={"key": key},
-                json={"contents": [{"parts": [{"text": prompt}]}],
-                      "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300}},
-                timeout=20,
-            )
-            if r.status_code != 200:
-                continue   # retired (404) or busy (429/503) model: try the next one
-            parts = r.json()["candidates"][0]["content"]["parts"]
-            return "".join(p.get("text", "") for p in parts).strip()
-        except Exception:
-            continue
-    return None
+    text, _model = generate(prompt)
+    return text
 
 
 # POST /api/ask

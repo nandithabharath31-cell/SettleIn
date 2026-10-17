@@ -101,6 +101,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000  # API -> http://localhost:8000/docs
 python -m app.seed --reset             # wipe and refill the demo data
 python -m app.test_email <address>     # check real email sending (needs SMTP_USER/SMTP_PASS)
+python -m app.test_gemini              # check the Gemini key + which model answers
 ```
 Port 8000 taken (`WinError 10013`, e.g. another SettleIn copy is running)? Use `--port 8001` and put `VITE_API_URL=http://localhost:8001` in `Frontend/.env.local`.
 Demo logins (pre-verified): fresher `PES1UG26CS999` / `demo1234`, senior `PES1UG24CS101` / `senior1234`. With no `SMTP_USER`/`SMTP_PASS` in `.env`, sign-up codes are printed in the backend terminal (demo mode).

@@ -13,7 +13,8 @@
 #
 # Run it from the Backend folder with:
 #   uvicorn main:app --reload --port 8000
-# On Vercel it runs through api/index.py (see vercel.json and docs/appdocs/S8-deploy-vercel.md).
+# On Vercel (Framework Preset "FastAPI") Vercel finds this file and its "app" by itself;
+# see docs/appdocs/S8-deploy-vercel.md.
 # Then open http://localhost:8000/docs to see and try every route.
 
 import os

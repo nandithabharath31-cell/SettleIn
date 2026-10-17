@@ -97,7 +97,7 @@ Open the `Local:` address it prints (usually http://localhost:5173). The top bar
 **Secrets** (`Backend/.env`, never committed; names only in `.env.example`): `JWT_SECRET`, `SMTP_USER`, `SMTP_PASS`, `DATABASE_URL` (optional, Supabase), `GEMINI_API_KEY`.
 
 ## Deploy (Vercel)
-Two Vercel projects from this repo: **Backend** (root `Backend`, preset Other, env vars `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ALLOWED_ORIGINS`) and **Frontend** (root `Frontend`, preset Vite, env var `VITE_API_URL`). Step by step: [docs/appdocs/S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md).
+Two Vercel projects from this repo: **Backend** (root `Backend`, preset FastAPI, env vars `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ALLOWED_ORIGINS`) and **Frontend** (root `Frontend`, preset Vite, env var `VITE_API_URL`). Step by step: [docs/appdocs/S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md).
 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): 3-hour sprint plan (S0–S7), checklist and progress log

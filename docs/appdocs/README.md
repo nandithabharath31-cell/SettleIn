@@ -14,6 +14,7 @@ One document per completed build step. Read them in order to see how the app was
 | 0.6 | [Supabase project](0.6-supabase-project.md) | Creating the `settlein` project, publishable vs secret keys, `.env` and `.env.example` |
 | Ideathon | [Figma interactive prototype](ideathon-figma-prototype.md) | 21 clickable screens (fresher + senior views, PES-email login, official FAQ answer, tip location picker), flows, how to present it |
 | S0 | [Landing page like the prototype](S0-landing-page.md) | Prototype saved in `docs/PROTOTYPE.md`, 3-hour sprint plan, landing page (`pages/Landing.jsx`), navy/amber theme |
+| S8 | [Deploy on Vercel](S8-deploy-vercel.md) | Two Vercel projects (Backend + Frontend), env vars, CORS, troubleshooting |
 | S7 | [Log in with a code through Outlook](S7-otp-login.md) | "Email me a code" login, verify security fix, Outlook OAuth2 sender + one-time setup |
 | S3–S6 | [The complete working app](S3-S6-full-app.md) | All features + mystery feature (faculty class tips), database from `docs/database`, Supabase SQL, demo logins for 3 roles |
 | S1 + S2 | [Database, demo data and login](S1-S2-login.md) | SQLAlchemy tables, demo seed, SRN rules, bcrypt, 6-digit code (demo mode), JWT, Login/Register/Verify pages |

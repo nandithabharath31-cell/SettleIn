@@ -22,3 +22,6 @@ dist/
 .DS_Store
 # Local SQLite database (demo data is recreated by app/seed.py)
 Backend/data/
+
+# Vercel CLI settings (created by `vercel link`)
+.vercel/

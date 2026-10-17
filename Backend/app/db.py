@@ -27,7 +27,12 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BACKEND_DIR / "data"
-DATA_DIR.mkdir(exist_ok=True)
+ON_VERCEL = bool(os.getenv("VERCEL"))   # Vercel sets this; its file system is read-only
+
+if ON_VERCEL and not os.getenv("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL is not set in Vercel -> Settings -> Environment Variables (Supabase URI).")
+if not os.getenv("DATABASE_URL"):
+    DATA_DIR.mkdir(exist_ok=True)       # local SQLite file only when there's no Supabase
 
 def clean_database_url(url: str) -> str:
     """Fixes the two usual problems with a Supabase URI pasted into .env:

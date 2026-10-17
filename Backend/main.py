@@ -13,8 +13,10 @@
 #
 # Run it from the Backend folder with:
 #   uvicorn main:app --reload --port 8000
+# On Vercel it runs through api/index.py (see vercel.json and docs/appdocs/S8-deploy-vercel.md).
 # Then open http://localhost:8000/docs to see and try every route.
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
@@ -51,9 +53,11 @@ app = FastAPI(
 # from reading answers from another address (this API on port 8000),
 # unless the API says that address is allowed. This list is that permission.
 # The pattern allows any port on this computer, because Vite moves to
-# 5174, 5175... when 5173 is already in use.
+# 5174, 5175... when 5173 is already in use. The deployed frontend's address
+# (e.g. https://settlein.vercel.app) goes in ALLOWED_ORIGINS, comma-separated.
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=[o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()],
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["*"],
     allow_headers=["*"],

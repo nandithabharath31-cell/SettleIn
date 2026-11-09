@@ -11,7 +11,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-Flash-8E75B2?logo=googlegemini&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-f4a73b)
+![All rights reserved](https://img.shields.io/badge/License-All%20rights%20reserved-f4a73b)
 
 *Team MOSAIC · Department of Computer Applications, PES University · Mystara 2.0 (Open Innovation)*
 
@@ -183,6 +183,6 @@ Step by step: [S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md)
 
 **Every fresher deserves a friend on day one. 💛**
 
-<sub>Places and tips in this build are sample data for the Mystara 2.0 demo. Map data © OpenStreetMap contributors.<br>Released under the <a href="LICENSE">MIT License</a> © 2026 Team MOSAIC.</sub>
+<sub>Places and tips in this build are sample data for the Mystara 2.0 demo. Map data © OpenStreetMap contributors.<br>© 2026 Team MOSAIC. All rights reserved: no copying or reuse without permission (see <a href="LICENSE">LICENSE</a>).</sub>
 
 </div>

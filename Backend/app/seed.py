@@ -63,6 +63,37 @@ TASK_PLACES = {
     "Walk to your classes & locate lecture halls": "PES University Main Gate",
 }
 
+# Day-scholar tasks (D-35): for students who live at home or with family and travel in.
+# SAMPLE content written for the demo: the team should check and edit it.
+# (day, day_title, order, task, category, where to go, place name, what to carry, senior tip)
+DAY_SCHOLAR_TASKS = [
+    (1, "Arrive & settle", 4, "Plan your daily commute", "Transport", "Banashankari Metro / campus bus stop",
+     "Banashankari Metro Station", "Student ID, UPI or a metro card",
+     "Try the route once before the first day, so the first morning isn't stressful."),
+    (2, "Campus Basics", 4, "Find a place to spend free periods", "College", "Library near GJBC", "",
+     "Laptop, charger and a water bottle",
+     "Day scholars don't have a room to go back to; the library is the quietest place to wait between classes."),
+    (3, "Food & Essentials", 4, "Sort out lunch on campus", "Food", "PES Food Court", "PES Food Court",
+     "UPI or some cash", "Bring lunch from home on busy days; the food court gets crowded around noon."),
+    (5, "Academics", 4, "Plan safe travel for late labs", "Safety", "SettleIn Emergency Card", "",
+     "Phone with emergency contacts saved",
+     "If a lab runs late, tell someone at home and travel back with a classmate."),
+]
+
+
+def ensure_day_scholar_tasks(db) -> None:
+    """Adds the day-scholar plan tasks if this database doesn't have them yet
+    (new databases and older ones, e.g. our Supabase). Safe to run every start."""
+    if db.scalar(select(func.count()).select_from(PlanTask).where(PlanTask.applies_to == "day")):
+        return
+    places = {p.name: p.id for p in db.scalars(select(Place))}
+    for day, title, order, task, cat, where, place, carry, tip in DAY_SCHOLAR_TASKS:
+        db.add(PlanTask(day=day, day_title=title, task_order=order, task=task, category=cat, applies_to="day",
+                        where_to_go=where, place_id=places.get(place), what_to_carry=carry, senior_tip=tip))
+    db.commit()
+    print("Added day-scholar plan tasks (sample, D-35).", flush=True)
+
+
 # Senior tips (author, title, body max 200 chars, category, place name or "", voters)
 # 3 "true" votes from other seniors = Verified.
 SENIOR_TIPS = [
@@ -214,6 +245,7 @@ def seed_if_empty() -> None:
         if db.scalar(select(func.count()).select_from(User)) == 0:
             seed(db)
             print("Seeded data from docs/database/data + demo accounts (Priya, Anjali, Anitha).", flush=True)
+        ensure_day_scholar_tasks(db)
 
 
 if __name__ == "__main__":

@@ -52,6 +52,7 @@ CREATE TABLE users (
 	branch VARCHAR(40) NOT NULL, 
 	campus VARCHAR(10) NOT NULL, 
 	stay VARCHAR(10) NOT NULL, 
+	commute_area VARCHAR(60) NOT NULL, 
 	home_state VARCHAR(40) NOT NULL, 
 	languages VARCHAR(120) NOT NULL, 
 	buddy_opt_in BOOLEAN NOT NULL, 

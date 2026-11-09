@@ -7,13 +7,7 @@ import { useState } from "react";
 import { register } from "../api";
 import { parseSrn, yearLabel } from "../pes";
 import AuthLayout from "./AuthLayout";
-
-const STATES = [
-  "Karnataka", "Kerala", "Tamil Nadu", "Andhra Pradesh", "Telangana",
-  "Maharashtra", "Delhi", "Uttar Pradesh", "Bihar", "West Bengal", "Odisha",
-  "Rajasthan", "Gujarat", "Madhya Pradesh", "Punjab", "Haryana", "Jharkhand",
-  "Assam", "Goa", "Other",
-];
+import { STATES, STAY_OPTIONS } from "../profileOptions";
 
 // Register
 // Props:
@@ -28,6 +22,7 @@ function Register({ initialSrn = "", onCodeSent, onLogin, onHome, onEmergency })
     srn: initialSrn,
     password: "",
     stay: "hostel",
+    commute_area: "",
     home_state: "",
     languages: "",
     buddy_opt_in: true,
@@ -133,17 +128,31 @@ function Register({ initialSrn = "", onCodeSent, onLogin, onHome, onEmergency })
         <p className="form-section">Tell us about you</p>
 
         <div className="choice-row">
-          {["hostel", "pg"].map((stay) => (
+          {STAY_OPTIONS.map(([stay, label]) => (
             <button
               type="button"
               key={stay}
               className={form.stay === stay ? "choice active" : "choice"}
               onClick={() => update("stay", stay)}
             >
-              {stay === "hostel" ? "🏠 Hostel" : "🏢 PG"}
+              {label}
             </button>
           ))}
         </div>
+        <p className="muted small" style={{ margin: "-4px 0 0" }}>
+          Day scholar = you live at home or with family and travel to campus.
+        </p>
+        {form.stay === "day" && (
+          <label>
+            Area you travel from (optional)
+            <input
+              value={form.commute_area}
+              onChange={(e) => update("commute_area", e.target.value)}
+              placeholder="e.g. Jayanagar"
+              maxLength={60}
+            />
+          </label>
+        )}
 
         <label>
           Home state

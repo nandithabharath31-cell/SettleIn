@@ -27,6 +27,7 @@ function tone(name) {
 function reasonIcon(reason) {
   if (reason.startsWith("Also from")) return "🏠";
   if (reason.startsWith("Speaks")) return "🗣️";
+  if (reason.startsWith("Also travels") || reason.startsWith("Also a day")) return "🚌";
   return "🎓";
 }
 
@@ -39,7 +40,8 @@ function PersonCard({ p, children }) {
         <strong>{p.name}</strong>
         <p className="person-meta">
           {p.role === "senior" ? `Senior · ${yearLabel(p.year_of_study)}` : "Fresher"} · {p.branch}
-          {p.stay && ` · ${p.stay === "pg" ? "PG" : "Hostel"}`}
+          {p.stay && ` · ${{ pg: "PG", day: "Day scholar", hostel: "Hostel" }[p.stay] ?? ""}`}
+          {p.commute_area && ` · from ${p.commute_area}`}
         </p>
         <p className="person-meta">🏠 {p.home_state || "—"} · 🗣️ {p.languages || "—"}</p>
         {p.guiding > 0 && (
@@ -75,7 +77,7 @@ function Filters({ options, filters, setFilters, count }) {
         {options.branches.map((b) => <option key={b} value={b}>🎓 {b}</option>)}
       </select>
       <div className="sort-switch">
-        {[["", "All"], ["hostel", "Hostel"], ["pg", "PG"]].map(([value, label]) => (
+        {[["", "All"], ["hostel", "Hostel"], ["pg", "PG"], ["day", "Day scholar"]].map(([value, label]) => (
           <button key={value} className={filters.stay === value ? "active" : ""} onClick={() => set("stay", value)}>{label}</button>
         ))}
       </div>

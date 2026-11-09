@@ -126,12 +126,12 @@ function FresherHome({ user, data, navigate, reload }) {
 }
 
 // Questions: questions Ask SettleIn couldn't answer, for seniors and faculty.
-function Questions({ navigate, target }) {
+function Questions({ navigate, target, title = "Freshers asked, nobody answered yet" }) {
   const { data } = useLoad(getUnanswered, [], "unanswered");
   if (!data) return null;
   return (
     <div className="card">
-      <p className="kicker">Freshers asked, nobody answered yet</p>
+      <p className="kicker">{title}</p>
       {data.length === 0 && <p className="muted">No open questions right now 🎉</p>}
       <ul className="question-list">
         {data.slice(0, 5).map((q) => (
@@ -203,7 +203,7 @@ function FacultyHome({ user, data, navigate }) {
           <p>Students see them under Class Tips and in Ask SettleIn answers, marked “PES faculty”.</p>
           <button className="btn dark" onClick={() => navigate("Class Tips", { tab: "add" })}>👩‍🏫 Add a class tip</button>
         </div>
-        <Questions navigate={navigate} target="Class Tips" />
+        <Questions navigate={navigate} target="Class Tips" title="Academic questions students asked" />
       </div>
     </>
   );

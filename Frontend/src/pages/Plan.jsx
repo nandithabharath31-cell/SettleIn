@@ -1,6 +1,6 @@
 // Plan.jsx: First 7 Days (prototype screen 06).
 // Day-by-day tasks from the team's plan (docs/database/data/plan_tasks.csv),
-// filtered by hostel or PG. Each task shows where to go, what to carry and a
+// filtered by hostel, PG or day scholar (D-35). Each task shows where to go, what to carry and a
 // senior tip; "Show on map" opens the Student Map at that place.
 // Ticks are saved per account (POST /api/plan/{id}/toggle).
 
@@ -35,7 +35,7 @@ function Plan({ user, navigate }) {
         <p className="kicker">Settle · First 7 Days</p>
         <h1>Your first week, sorted.</h1>
         <p>
-          Personalised for {user.stay === "pg" ? "a PG" : "a hostel"} student. {done} of {tasks.length} done.
+          Personalised for {{ pg: "a PG student", day: "a day scholar" }[user.stay] ?? "a hostel student"}. {done} of {tasks.length} done.
         </p>
         <div className="progress light"><span style={{ width: `${(done / tasks.length) * 100}%` }} /></div>
       </div>
@@ -63,7 +63,7 @@ function Plan({ user, navigate }) {
               <div className="task-title">
                 <strong>{t.task}</strong>
                 {t.category && <span className="badge">{t.category}</span>}
-                {t.applies_to !== "all" && <span className="badge pending">{t.applies_to === "hostel" ? "Hostel" : "PG"}</span>}
+                {t.applies_to !== "all" && <span className="badge pending">{{ hostel: "Hostel", pg: "PG", day: "Day scholar" }[t.applies_to]}</span>}
               </div>
               {t.where_to_go && <p>📍 <b>Where:</b> {t.where_to_go}</p>}
               {t.what_to_carry && <p>🎒 <b>Carry:</b> {t.what_to_carry}</p>}

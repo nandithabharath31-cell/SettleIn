@@ -4,7 +4,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from .db import (
@@ -13,6 +13,17 @@ from .db import (
 )
 from .helpers import check_safe_text, refresh_tip_status, tip_json, tips_json, walk_minutes
 from .security import current_user, faculty_only, senior_only
+
+
+def students_only(user: User = Depends(current_user)) -> User:
+    """Senior Tips are student-to-student advice: faculty get 403 (D-35)."""
+    if user.role == "faculty":
+        raise HTTPException(403, "Senior Tips are for students")
+    return user
+
+
+# Unanswered questions faculty see: only academic ones (classes, textbooks, exams...).
+ACADEMIC_CATEGORIES = ("Academics",)
 
 router = APIRouter(prefix="/api")
 
@@ -33,7 +44,8 @@ def list_places(user: User = Depends(current_user), db: Session = Depends(get_db
         tips_by_place.setdefault(t.place_id, []).append(t)
     result = []
     for p in places:
-        tips = tips_by_place.get(p.id, [])
+        # Faculty see the places but not the student tips inside them (D-35).
+        tips = [] if user.role == "faculty" else tips_by_place.get(p.id, [])
         result.append({
             "id": p.id, "name": p.name, "category": p.category, "lat": p.lat, "lng": p.lng,
             "timings": p.timings, "description": p.description, "walk_min": walk_minutes(p.lat, p.lng),
@@ -123,7 +135,7 @@ def check_tip_input(db: Session, data: TipIn) -> Place | None:
 # Everyone: verified tips (badge "verified" or "may_be_outdated"). Hidden tips never appear.
 # sort: "top" = highest 👍 score first (ties: newest), anything else = newest verified first.
 @router.get("/tips")
-def list_tips(category: str = "", sort: str = "top", user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_tips(category: str = "", sort: str = "top", user: User = Depends(students_only), db: Session = Depends(get_db)):
     query = select(Tip).where(Tip.status == "verified").order_by(Tip.last_verified.desc())
     if category:
         query = query.where(Tip.category == category)
@@ -140,7 +152,7 @@ class ReactIn(BaseModel):
 # POST /api/tips/{id}/react  (anyone logged in, on verified tips, never their own)
 # 👍 / 👎 a tip. Same choice again = undo; the other choice = switch. Returns the updated tip.
 @router.post("/tips/{tip_id}/react")
-def react_tip(tip_id: int, data: ReactIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def react_tip(tip_id: int, data: ReactIn, user: User = Depends(students_only), db: Session = Depends(get_db)):
     if data.value not in ("up", "down"):
         raise HTTPException(400, "Choose up or down")
     tip = db.get(Tip, tip_id)
@@ -229,7 +241,7 @@ def vote_tip(tip_id: int, data: VoteIn, user: User = Depends(senior_only), db: S
 
 # POST /api/tips/{id}/report  (anyone, once per tip; 3 reports hide it)
 @router.post("/tips/{tip_id}/report")
-def report_tip(tip_id: int, data: ReportIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def report_tip(tip_id: int, data: ReportIn, user: User = Depends(students_only), db: Session = Depends(get_db)):
     tip = db.get(Tip, tip_id)
     if tip is None:
         raise HTTPException(404, "Tip not found")
@@ -248,7 +260,10 @@ def report_tip(tip_id: int, data: ReportIn, user: User = Depends(current_user), 
 def unanswered(user: User = Depends(current_user), db: Session = Depends(get_db)):
     if user.role == "fresher":
         raise HTTPException(403, "Only seniors and faculty see these")
-    rows = db.scalars(select(UnansweredQuestion).order_by(UnansweredQuestion.created_at.desc()).limit(30)).all()
+    query = select(UnansweredQuestion).order_by(UnansweredQuestion.created_at.desc())
+    if user.role == "faculty":   # faculty only get academic questions (D-35)
+        query = query.where(or_(*[UnansweredQuestion.category.contains(c) for c in ACADEMIC_CATEGORIES]))
+    rows = db.scalars(query.limit(30)).all()
     return [{"id": q.id, "question": q.question, "category": q.category, "created_at": q.created_at.isoformat()} for q in rows]
 
 
@@ -360,4 +375,6 @@ def home(user: User = Depends(current_user), db: Session = Depends(get_db)):
         }
 
     mine = count(select(ClassTip.id).where(ClassTip.author_id == user.id))
-    return {"role": "faculty", "my_class_tips": mine, "class_tips": class_tips, "unanswered": unanswered_n}
+    academic = count(select(UnansweredQuestion.id).where(
+        or_(*[UnansweredQuestion.category.contains(c) for c in ACADEMIC_CATEGORIES])))
+    return {"role": "faculty", "my_class_tips": mine, "class_tips": class_tips, "unanswered": academic}

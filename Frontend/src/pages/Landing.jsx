@@ -84,11 +84,11 @@ const safetyChips = [
 
 // Team MOSAIC, from the pitch deck's team slide.
 const team = [
-  { name: "B Nanditha", role: "Team lead · Backend" },
+  { name: "B Nanditha", role: "Team lead · Backend · Project design" },
+  { name: "Chag Dhaarmi Nimishkumar", role: "Maps & data · Project design" },
   { name: "Anushka Anand", role: "Backend" },
   { name: "Avani Anand Patil", role: "Frontend" },
-  { name: "Samaira Rawat", role: "AI" },
-  { name: "Chag Dhaarmi Nimishkumar", role: "Maps & data" },
+  { name: "Samaira Rawat", role: "AI · Database" },
 ];
 
 // Skyline: a simple drawing of Bengaluru along the bottom of the hero
@@ -166,6 +166,7 @@ function Landing({ onStart, onLogin, onFaculty, onEmergency }) {
             </button>
             {/* href="#how" jumps to the element with id="how" on this page */}
             <a href="#how">How it works</a>
+            <a href="#faculty">For faculty</a>
             <button className="nav-plain" onClick={onLogin}>Log in</button>
             <button className="btn-amber btn-small" onClick={() => onStart("fresher")}>
               Get started
@@ -198,14 +199,15 @@ function Landing({ onStart, onLogin, onFaculty, onEmergency }) {
               <button className="btn-outline" onClick={() => onStart("senior")}>
                 I'm a senior — help out
               </button>
+              <button className="btn-outline" onClick={onFaculty}>
+                👩‍🏫 I'm PES faculty
+              </button>
             </div>
 
             <p className="hero-links">
               Just looking? <button onClick={onLogin}>Try the demo account</button>
               {" · "}
               <a href="#how">How it works</a>
-              {" · "}
-              <button onClick={onFaculty}>PES faculty? Share class tips</button>
             </p>
           </div>
 
@@ -339,6 +341,40 @@ function Landing({ onStart, onLogin, onFaculty, onEmergency }) {
           </div>
         </section>
       </div>
+
+      {/* For PES faculty (mystery feature, D-30): teachers share how to take their class */}
+      <section className="landing-faculty" id="faculty">
+        <div className="landing-section faculty-grid">
+          <div>
+            <p className="kicker">FOR PES FACULTY</p>
+            <h2>Teach a first-year course? Tell your students how to take your class.</h2>
+            <p className="faculty-text">
+              Sign up with your official <strong>name@pes.edu</strong> email. Your class tips reach freshers
+              straight away, marked “PES faculty”, and Ask SettleIn uses them to answer academic questions.
+            </p>
+            <div className="hero-buttons">
+              <button className="btn-amber" onClick={onFaculty}>👩‍🏫 Faculty sign-up</button>
+              <button className="btn-outline dark" onClick={onLogin}>Faculty log in</button>
+            </div>
+          </div>
+          <div className="faculty-examples" aria-label="Example class tips">
+            {[
+              ["📚", "Textbooks", "Bring the prescribed textbook to every class; we solve problems straight from it."],
+              ["📓", "Notebooks", "Keep a separate notebook just for problems. I check it before each unit test."],
+              ["🧪", "Exams", "Always draw the free-body diagram first: half the marks are for the diagram."],
+            ].map(([icon, kind, text]) => (
+              <div key={kind} className="faculty-tip">
+                <span className="faculty-icon">{icon}</span>
+                <div>
+                  <strong>{kind}</strong>
+                  <p>{text}</p>
+                  <small>👩‍🏫 PES faculty · Engineering Mechanics</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <footer className="landing-team">
         <div className="landing-section">

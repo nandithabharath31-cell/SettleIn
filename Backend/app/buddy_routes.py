@@ -9,7 +9,8 @@
 #   - HOMETOWN ROOMS (D-34): one group chat per home state; only students from that
 #     state can read and post; 3 reports hide a message; max 20 messages per 5 minutes
 #   - no phone numbers, links or UPI IDs anywhere; report closes a private chat
-# Match score: same home state 3 + each shared language 2 + same branch 1.
+# Match score: same home state 3 + each shared language 2 + same branch 1
+#              (+ day scholars: same travel area 2, or both day scholars 1 - D-35).
 
 from datetime import datetime, timedelta, timezone
 
@@ -48,6 +49,14 @@ def match(me: User, other: User) -> tuple[int, list[str]]:
     if me.branch and me.branch == other.branch:
         score += 1
         reasons.append(f"Same branch ({other.branch})")
+    # Day scholars (D-35): travelling from the same area makes a good commute buddy.
+    if me.stay == "day" and other.stay == "day":
+        if me.commute_area and me.commute_area.strip().lower() == other.commute_area.strip().lower():
+            score += 2
+            reasons.append(f"Also travels from {other.commute_area}")
+        else:
+            score += 1
+            reasons.append("Also a day scholar")
     return score, reasons
 
 
@@ -55,7 +64,7 @@ def person(user: User) -> dict:
     """Public profile for buddy cards (never the email, SRN or phone)."""
     return {"id": user.id, "name": user.name, "role": user.role, "year_of_study": user.year_of_study,
             "branch": user.branch, "home_state": user.home_state, "languages": user.languages,
-            "stay": user.stay}
+            "stay": user.stay, "commute_area": user.commute_area if user.stay == "day" else ""}
 
 
 def students_only(user: User = Depends(current_user)) -> User:

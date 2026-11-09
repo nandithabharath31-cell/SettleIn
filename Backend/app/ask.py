@@ -110,7 +110,8 @@ def ask(data: AskIn, user: User = Depends(current_user), db: Session = Depends(g
 
     # Retrieval: every trusted document gets a score.
     docs = []
-    verified = db.scalars(select(Tip).where(Tip.status == "verified")).all()
+    # Faculty get answers from faculty class tips only, never student tips (D-35).
+    verified = [] if user.role == "faculty" else db.scalars(select(Tip).where(Tip.status == "verified")).all()
     class_tips = db.scalars(select(ClassTip)).all()
     # All authors in one query (the database is far away; one trip instead of one per tip).
     author_ids = {t.author_id for t in verified if t.author_id} | {ct.author_id for ct in class_tips}

@@ -121,6 +121,11 @@ export async function login(loginValue, password) {
   return data;
 }
 
+// updateMe: "Edit my details". Returns the updated profile.
+export function updateMe(profile) {
+  return apiFetch("/api/me", { method: "PUT", body: profile });
+}
+
 // getMe: the logged-in student's profile (needs a saved token).
 export function getMe() {
   return apiFetch("/api/me");

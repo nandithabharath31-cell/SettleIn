@@ -539,3 +539,18 @@ a.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* Clicking your name in the top bar opens "My details" */
+.chip-name {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip-name:hover strong {
+  text-decoration: underline;
+}
+

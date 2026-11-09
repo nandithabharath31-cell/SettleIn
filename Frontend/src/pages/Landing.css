@@ -128,7 +128,7 @@
   max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1.35fr 1fr;
   gap: 40px;
   align-items: center;
   padding: 50px 0 20px;
@@ -171,6 +171,13 @@
   flex-wrap: wrap;
   gap: 12px;
   margin: 28px 0 16px;
+}
+
+/* three role buttons (fresher, senior, faculty) fit on one row on desktop */
+.hero-buttons .btn-amber,
+.hero-buttons .btn-outline {
+  padding: 12px 16px;
+  font-size: 14.5px;
 }
 
 .hero-links {
@@ -556,11 +563,73 @@
   margin-top: 30px;
 }
 
+/* FOR PES FACULTY section */
+
+.landing-faculty {
+  background: #fbf8f2;
+  border-top: 1px solid #ece4d6;
+  padding: 0 40px;
+}
+
+.landing .faculty-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.landing .faculty-text {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 520px;
+}
+
+.landing .btn-outline.dark {
+  color: var(--navy);
+  border-color: #c9c2b5;
+}
+
+.landing .btn-outline.dark:hover {
+  border-color: var(--navy);
+}
+
+.landing .faculty-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.landing .faculty-tip {
+  display: flex;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #ece4d6;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.landing .faculty-icon {
+  font-size: 24px;
+}
+
+.landing .faculty-tip p {
+  margin: 4px 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.landing .faculty-tip small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 /* PHONES AND TABLETS: one column, smaller padding */
 
 @media (max-width: 900px) {
   .hero-grid,
-  .landing .problem {
+  .landing .problem,
+  .landing .faculty-grid {
     grid-template-columns: 1fr;
   }
 
@@ -579,6 +648,7 @@
   .landing-hero,
   .landing-body,
   .landing-white,
+  .landing-faculty,
   .landing-team {
     padding-left: 16px;
     padding-right: 16px;

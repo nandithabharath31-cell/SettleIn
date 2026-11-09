@@ -1,5 +1,5 @@
 # pes.py: reads a PES SRN (Student Registration Number) like PES1UG26CS000.
-#   PES | 1 (campus: 1 = RR, 2 = EC) | UG (level) | 26 (intake year 2026) | CS (branch) | 117 (roll)
+#   PES | 1 (campus: 1 = RR, 2 = EC) | UG (level) | 26 (intake year 2026) | CS (branch) | 000 (roll)
 # The role (fresher or senior) comes ONLY from the intake year, so nobody can
 # choose to be a senior. The same rules are copied in Frontend/src/pes.js
 # to show badges while typing; this file is the one that really decides.

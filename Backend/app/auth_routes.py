@@ -11,6 +11,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from .db import User, get_db
+from .helpers import check_safe_text
 from .pes import FACULTY_EMAIL, check_password_rule, parse_faculty_email, parse_srn
 from .security import (
     check_code, check_password, current_user, demo_mode, hash_password,
@@ -27,7 +28,8 @@ class RegisterIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     srn: str
     password: str
-    stay: str = "hostel"          # "hostel" or "pg"
+    stay: str = "hostel"          # "hostel", "pg" or "day" (day scholar: lives at home / with family)
+    commute_area: str = Field(default="", max_length=60)   # day scholars: area they travel from (optional)
     home_state: str = ""
     languages: str = ""           # e.g. "Malayalam, English"
     buddy_opt_in: bool = True
@@ -63,9 +65,15 @@ class LoginIn(BaseModel):
 class ProfileIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     stay: str = "hostel"
+    commute_area: str = Field(default="", max_length=60)
     home_state: str = ""
     languages: str = ""
     buddy_opt_in: bool = True
+    department: str = Field(default="", max_length=80)    # faculty only
+    subjects: str = Field(default="", max_length=200)     # faculty only
+
+
+STAYS = ("hostel", "pg", "day")   # day = day scholar (lives at home or with family), D-35
 
 
 def user_json(user: User) -> dict:
@@ -80,6 +88,7 @@ def user_json(user: User) -> dict:
         "branch": user.branch,
         "campus": user.campus,
         "stay": user.stay,
+        "commute_area": user.commute_area,
         "home_state": user.home_state,
         "languages": user.languages,
         "buddy_opt_in": user.buddy_opt_in,
@@ -109,8 +118,9 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
         check_password_rule(data.password)
     except ValueError as err:
         raise HTTPException(400, str(err))
-    if data.stay not in ("hostel", "pg"):
-        raise HTTPException(400, "Choose hostel or PG")
+    if data.stay not in STAYS:
+        raise HTTPException(400, "Choose hostel, PG or day scholar")
+    check_safe_text(data.commute_area)
 
     user = find_by_srn(db, info["srn"])
     if user and user.is_verified:
@@ -126,6 +136,7 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     user.branch = info["branch"]
     user.campus = info["campus"]
     user.stay = data.stay
+    user.commute_area = data.commute_area.strip() if data.stay == "day" else ""
     user.home_state = data.home_state.strip()
     user.languages = data.languages.strip()
     user.buddy_opt_in = data.buddy_opt_in
@@ -246,15 +257,25 @@ def me(user: User = Depends(current_user)):
     return user_json(user)
 
 
-# PUT /api/me
-# Needs login. Takes: name, stay, home state, languages, buddy opt-in.
-# Role, year, branch and SRN can't be changed here: they come from the SRN.
+# PUT /api/me  ("Edit my details")
+# Needs login. Students: name, stay (hostel / PG / day scholar), travel area, home state,
+# languages, buddy opt-in. Faculty: name, department, subjects.
+# Role, year, branch, SRN and email can't be changed here.
 @router.put("/me")
 def update_me(data: ProfileIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    if data.stay not in ("hostel", "pg"):
-        raise HTTPException(400, "Choose hostel or PG")
+    check_safe_text(f"{data.name} {data.commute_area} {data.department} {data.subjects}")
     user.name = data.name.strip()
+    if user.role == "faculty":
+        if data.department.strip():
+            user.department = data.department.strip()
+        if data.subjects.strip():
+            user.subjects = data.subjects.strip()
+        db.commit()
+        return user_json(user)
+    if data.stay not in STAYS:
+        raise HTTPException(400, "Choose hostel, PG or day scholar")
     user.stay = data.stay
+    user.commute_area = data.commute_area.strip() if data.stay == "day" else ""
     user.home_state = data.home_state.strip()
     user.languages = data.languages.strip()
     user.buddy_opt_in = data.buddy_opt_in

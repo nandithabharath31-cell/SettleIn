@@ -105,7 +105,8 @@ class User(Base):
     year_of_study: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1 to 4, students only
     branch: Mapped[str] = mapped_column(String(40), default="")   # "CSE (Core)"
     campus: Mapped[str] = mapped_column(String(10), default="RR")
-    stay: Mapped[str] = mapped_column(String(10), default="hostel")   # "hostel" or "pg"
+    stay: Mapped[str] = mapped_column(String(10), default="hostel")   # "hostel", "pg" or "day" (day scholar, D-35)
+    commute_area: Mapped[str] = mapped_column(String(60), default="")  # day scholars: area they travel from (optional)
     home_state: Mapped[str] = mapped_column(String(40), default="")
     languages: Mapped[str] = mapped_column(String(120), default="")   # comma-separated
     buddy_opt_in: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -327,6 +328,11 @@ def create_tables():
     if "kind" not in columns:
         with engine.begin() as conn:
             conn.execute(text("alter table buddy_requests add column kind varchar(10) not null default 'mentor'"))
+    # D-35: users.commute_area for day scholars (empty for everyone else).
+    columns = {c["name"] for c in inspect(engine).get_columns("users")}
+    if "commute_area" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("alter table users add column commute_area varchar(60) not null default ''"))
     if engine.dialect.name == "postgresql":
         # Supabase: lock every table to the backend only. Row Level Security ON with
         # no policies = Supabase's public (anon) key can't read or write anything (A-7).

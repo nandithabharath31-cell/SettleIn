@@ -1,120 +1,187 @@
-# SettleIn
+<div align="center">
 
-**Find your way. Find your people. Feel at home.**
+# 📍 SettleIn
 
-An AI companion that helps college freshers find their way around, solve everyday problems and feel at home. Its answers come from tips verified by seniors.
+### Find your way. Find your people. Feel at home.
 
-Built by **Team MOSAIC** (PES University) for **Mystara 2.0 — Open Innovation**.
+**The AI companion for your first week at PES University, Bengaluru: built on what seniors actually know.**
 
-## Features
-| Pillar | Feature | What it does |
-|--------|---------|--------------|
-| Settle | First 7 Days | Day-by-day checklist: what to do, where, what to carry |
-| Settle | Student Map | Places seniors recommend near campus, plus metro and bus stops |
-| Solve | Ask SettleIn | AI chat that answers only from verified senior tips and official PES FAQs |
-| Solve | Emergency Card | Official emergency numbers, one tap, no login |
-| Belong | Senior Tips | Seniors post tips; 3 other seniors confirm before the AI can use them; everyone can rate tips 👍/👎 (Top rated / Newest) |
-| Belong | Hometown Buddy | Senior mentors, batchmates (fresher ↔ fresher) with filters by state, language, branch and hostel/PG, and a group room for your home state; all chat stays in the app |
-| ✨ New | Class Tips (mystery feature) | PES faculty, verified by their official `name@pes.edu` email, tell freshers how to take their class |
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-Flash-8E75B2?logo=googlegemini&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-**Accounts (fully authenticated, D-26):** students register with their **SRN and a new SettleIn password** (never their PES password). Their PES email `<SRN>@stu.pes.edu` is filled in automatically and must be proven with a **6-digit code** before the account works. Passwords are stored only as bcrypt hashes; after login the backend gives the browser a signed token (JWT). The year in the SRN tells the app who is a senior; seniors also get a **Contribute** tab to post and verify tips. Only the landing page and the Emergency Card work without logging in.
+*Team MOSAIC · Department of Computer Applications, PES University · Mystara 2.0 (Open Innovation)*
 
-**Design:** every screen follows our Figma prototype, see [docs/PROTOTYPE.md](docs/PROTOTYPE.md).
+<img src="docs/screenshots/landing.jpg" alt="SettleIn landing page" width="860">
 
-## Tech stack
-| Part | Using |
-|------|-------|
-| Frontend | React + Vite, plain CSS (navy/amber theme from the prototype) |
-| Maps | React Leaflet + OpenStreetMap (free, no API key) |
-| Backend | FastAPI (Python) |
-| Database | SQLAlchemy: a local SQLite file by default, Supabase PostgreSQL when `DATABASE_URL` is set (design: `docs/database/`, SQL: `Backend/db/supabase_schema.sql`) |
-| Login | Our FastAPI backend: SRN/PES email + password (bcrypt), 6-digit email code, JWT tokens |
-| AI | Google Gemini Flash |
+</div>
 
-## How the parts connect
+---
+
+## 💭 The problem
+
+> **Meet Priya.** Day 1 at PES, fresh from Kerala. New SIM? Cheap lunch? Which metro? Her hostel has no water: who does she tell?
+> She asks five WhatsApp groups and gets five different answers.
+
+Freshers arrive with **no local knowledge**, and the help they find is **scattered, generic and unverified**. Google Maps doesn't know which xerox shop is open till 10 pm. ChatGPT confidently guesses. The first week goes into solving basics instead of settling in.
+
+## ✨ The idea
+
+**One companion, three pillars**: every answer comes from people who've been there, checked by other seniors.
+
+| | Pillar | What you get |
+|---|---|---|
+| 🧭 | **Settle**: *find your way* | **First 7 Days**, a personal day-by-day plan (hostel, PG or day scholar) · **Student Map** of places seniors actually use |
+| 💡 | **Solve**: *fix everyday problems* | **Ask SettleIn**, an AI that answers *only* from verified tips · **Emergency Card**, official numbers, one tap, no login |
+| 💛 | **Belong**: *find your people* | **Senior Tips** verified by 3 seniors · **Hometown Buddy**: mentors, batchmates and a room for your home state |
+| 👩‍🏫 | **Faculty** *(mystery feature)* | **Class Tips** from PES faculty: which textbook, keep a separate notebook, how to prepare |
+
+## 📸 A look inside
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.jpg" alt="Fresher home"><br><b>Home:</b> today's task, where to go, what to carry, a senior's tip</td>
+    <td width="50%"><img src="docs/screenshots/ask.jpg" alt="Ask SettleIn"><br><b>Ask SettleIn:</b> answers cite the verified tip and show the place on the map</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/map.jpg" alt="Student Map"><br><b>Student Map:</b> timings, walking time, senior tips, directions</td>
+    <td><img src="docs/screenshots/tips.jpg" alt="Senior Tips"><br><b>Senior Tips:</b> verified by 3 seniors, rated 👍 / 👎 by everyone</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/room.jpg" alt="Hometown room"><br><b>Hometown room:</b> freshers and seniors from your state</td>
+    <td><img src="docs/screenshots/faculty.jpg" alt="Class Tips"><br><b>Class Tips:</b> straight from PES faculty</td>
+  </tr>
+</table>
+
+<details>
+<summary><b>More screens</b>: First 7 Days · Hometown Buddy · Emergency Card</summary>
+<br>
+<img src="docs/screenshots/plan.jpg" alt="First 7 Days" width="49%"> <img src="docs/screenshots/buddy.jpg" alt="Hometown Buddy" width="49%">
+<img src="docs/screenshots/emergency.jpg" alt="Emergency Card" width="49%">
+</details>
+
+## 🛡️ Why you can trust it
+
+- **Never guesses.** Ask SettleIn uses only tips that **3 other seniors** confirmed. No matching tip? It says *"No verified tip yet"* and passes the question to seniors.
+- **Only real PES people.** Sign-up needs your **PES email** (`<SRN>@stu.pes.edu`, or `name@pes.edu` for faculty) and a **6-digit code** sent to it. Fresher or senior is read from the SRN, so nobody can pretend.
+- **Your PES password is never asked for.** You create a separate SettleIn password, stored only as a bcrypt hash.
+- **Safe by design.** Chats stay in the app; phone numbers, links and UPI IDs are blocked; you accept before anyone can message you; report & block everywhere.
+- **Emergency numbers are official only.** They're never AI-generated, and they work without logging in.
+- **The right people see the right things.** Senior Tips are student-to-student, so faculty see class tips instead.
+
+## 👥 Made for everyone on campus
+
+| You are a… | SettleIn gives you |
+|---|---|
+| 🎒 **Fresher** | Your 7-day plan, the map, Ask SettleIn, senior mentors, batchmates and your hometown room |
+| 🎓 **Senior** | A Contribute tab to post and verify tips, freshers to guide, and questions nobody has answered yet |
+| 🚌 **Day scholar** | A plan for commuters (bus/metro, free periods, lunch, late labs) and travel buddies from your area |
+| 👩‍🏫 **Faculty** | A place to tell students how to take your class, plus their academic questions |
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+  U["🧑‍🎓 Student / 👩‍🏫 Faculty<br/>React app"] -->|"login token"| API["⚡ FastAPI backend"]
+  API --> DB[("🗄️ Supabase<br/>PostgreSQL")]
+  API --> AI["✨ Gemini Flash"]
+  API --> MAIL["✉️ Email<br/>6-digit codes"]
 ```
-React (Frontend)  --fetch + login token-->  FastAPI (Backend)  --SQLAlchemy-->  SQLite file / Supabase PostgreSQL
-                                                   |
-                                                   +-->  Gmail SMTP (6-digit codes)
-                                                   +-->  Gemini API (Ask SettleIn)
-```
-The frontend never talks to the database, email or Gemini directly. Everything goes through the FastAPI backend, so the secret keys stay on the server.
 
-**What's stored where**
-- **Database:** student accounts (password hashes only), email codes (hashed), senior tips and votes, map places, 7-day progress, buddy requests, chat messages
-- **Frontend only:** the Emergency Card numbers (so they work offline and without login)
-- **Browser:** the login token (`localStorage`)
+**Ask SettleIn in one line:** find the verified tips that match your question → give *only those* to Gemini → answer with citations `[1]`. If Gemini is down, it quotes the tip itself, so it never breaks.
 
-## Run it locally
+| Layer | Built with |
+|---|---|
+| Frontend | React 19 + Vite, plain CSS · React Leaflet + OpenStreetMap |
+| Backend | Python, FastAPI, SQLAlchemy · bcrypt + JWT login, email codes |
+| Data | Supabase PostgreSQL (row-level security on), or a local SQLite file for offline demos |
+| AI | Google Gemini Flash-Lite (retrieval-augmented, grounded answers) |
+| Hosting | Vercel (frontend + backend) |
 
-**Get the code** (the repo is private, so accept the collaborator invite first)
-```
-git clone https://github.com/nandithabharath31-cell/SettleIn_0.1.git
-cd SettleIn_0.1
+## 🚀 Run it in 2 minutes
+
+```bash
+git clone https://github.com/nandithabharath31-cell/SettleIn.git
+cd SettleIn
 ```
 
-**Backend** (needs Python 3.10+; we use 3.13). First time:
-```
+**Backend** (Python 3.10+)
+```bash
 cd Backend
-python -m venv .venv
-.venv\Scripts\activate
+python -m venv .venv && .venv\Scripts\activate     # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env          # then put a long random value in JWT_SECRET
+copy .env.example .env                               # macOS/Linux: cp .env.example .env
+uvicorn main:app --reload --port 8000                # API docs: http://localhost:8000/docs
 ```
-Every time:
-```
-cd Backend
-.venv\Scripts\activate
-uvicorn main:app --reload --port 8000
-```
-API docs: http://localhost:8000/docs. The first start creates the database (`Backend/data/settlein.db`) and fills it with demo data. Reset it with `python -m app.seed --reset`.
 
-**Frontend** (needs Node.js 20.19+ or 22.12+), in a **second terminal**:
-```
+**Frontend** (Node 20+), in a second terminal
+```bash
 cd Frontend
-npm install        # first time only
-npm run dev
+npm install
+npm run dev                                          # open the Local: link it prints
 ```
-Open the `Local:` address it prints (usually http://localhost:5173). The top bar shows **Backend online** when both are running.
 
-> **Port 8000 already in use?** (`[WinError 10013]`) Another program is using it. Run the backend with `--port 8001` and create `Frontend/.env.local` containing `VITE_API_URL=http://localhost:8001`, then restart `npm run dev`.
+**Try it straight away**: demo accounts are ready, no code needed:
 
-**Demo logins** (already verified, no code needed)
-| Who | SRN | Password |
-|-----|-----|----------|
-| Priya, fresher (Kerala, hostel) | `PES1UG26CS999` | `demo1234` |
-| Anjali, senior, 3rd year (Kerala) | `PES1UG24CS101` | `senior1234` |
-| Dr. Anitha Rao, faculty (Mechanical) | `anitharao@pes.edu` | `faculty1234` |
+| Who | Log in with | Password |
+|---|---|---|
+| 🎒 Priya, fresher from Kerala | `PES1UG26CS999` | `demo1234` |
+| 🎓 Anjali, senior, 3rd year | `PES1UG24CS101` | `senior1234` |
+| 👩‍🏫 Dr. Anitha Rao, faculty | `anitharao@pes.edu` | `faculty1234` |
 
-**Supabase:** put the Session pooler URI in `Backend/.env` as `DATABASE_URL` and restart; the tables are created and filled automatically. Details: [docs/appdocs/S3-S6-full-app.md](docs/appdocs/S3-S6-full-app.md). Demo script: [docs/DEMO.md](docs/DEMO.md).
+<details>
+<summary><b>Optional settings</b>: Supabase, real email codes, Gemini (all in <code>Backend/.env</code>)</summary>
 
-**Log in with a code:** the Login page's "Email me a code" sends a 6-digit code to `<SRN>@stu.pes.edu` or `name@pes.edu` (from a team Outlook.com mailbox with Microsoft sign-in; setup: [docs/appdocs/S7-otp-login.md](docs/appdocs/S7-otp-login.md)).
+With nothing set, SettleIn runs **fully offline**: a local database with demo data, and sign-up codes printed in the backend terminal.
 
-**Email codes:** with `SMTP_USER` / `SMTP_PASS` empty in `Backend/.env`, the app runs in **demo mode** and prints each code in the backend terminal. To email real codes to students' PES Outlook inboxes, the backend sends from a **separate team mailbox** (Outlook.com or Gmail, never a PES account or password), see "Turn on real emails" in [docs/appdocs/S1-S2-login.md](docs/appdocs/S1-S2-login.md), then test with `python -m app.test_email <your PES email>`.
+| Setting | What it turns on | Guide |
+|---|---|---|
+| `DATABASE_URL` | Supabase instead of the local file (tables are created and filled automatically) | [S3-S6-full-app.md](docs/appdocs/S3-S6-full-app.md) |
+| `SMTP_USER`, `SMTP_PASS` | Real 6-digit codes to PES Outlook inboxes (from a team Gmail, never a PES account) | [S1-S2-login.md](docs/appdocs/S1-S2-login.md) · test: `python -m app.test_email <PES email>` |
+| `GEMINI_API_KEY` | Gemini-written answers (otherwise the best verified tip is quoted) | test: `python -m app.test_gemini` |
+| `JWT_SECRET` | Signs login tokens (use a long random value) | |
 
-**Gemini:** free key from https://aistudio.google.com/apikey → `GEMINI_API_KEY=` in `Backend/.env` → test with `python -m app.test_gemini`. Without a key, Ask SettleIn quotes the best verified tip.
+**Port 8000 busy?** Run the backend on `--port 8001` and put `VITE_API_URL=http://localhost:8001` in `Frontend/.env.local`.
+</details>
 
-**Secrets** (`Backend/.env`, never committed; names only in `.env.example`): `JWT_SECRET`, `SMTP_USER`, `SMTP_PASS`, `DATABASE_URL` (optional, Supabase), `GEMINI_API_KEY`.
+<details>
+<summary><b>Deploy on Vercel</b></summary>
 
-## Deploy (Vercel)
-Two Vercel projects from this repo: **Backend** (root `Backend`, built by `Backend/vercel.json`, env vars `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ALLOWED_ORIGINS`) and **Frontend** (root `Frontend`, preset Vite, env var `VITE_API_URL`). Step by step: [docs/appdocs/S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md).
+Two Vercel projects from this repo:
+- **Backend**: root `Backend` (built by `Backend/vercel.json`); env vars `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ALLOWED_ORIGINS`
+- **Frontend**: root `Frontend`, preset Vite; env var `VITE_API_URL` = the backend's address
 
-## Docs
-- [docs/PLAN.md](docs/PLAN.md): 3-hour sprint plan (S0–S7), checklist and progress log
-- [docs/PROTOTYPE.md](docs/PROTOTYPE.md): Figma prototype link and which step builds each screen
-- [docs/SettleIn_Project_Explanation.pdf](docs/SettleIn_Project_Explanation.pdf): how the finished app works
-- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): every promise in the pitch deck and which step builds it
-- [docs/DATABASE.md](docs/DATABASE.md): earlier Supabase database design (the tables in use are in `Backend/app/db.py`, D-26)
-- [docs/IDEATHON.md](docs/IDEATHON.md): ideathon brief for judges (architecture, diagrams, demo script)
-- [docs/DECISIONS.md](docs/DECISIONS.md): design decisions and why we made them
-- [docs/appdocs/](docs/appdocs/): one explainer per completed step
-- [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md): pre-hackathon data collection tasks
+Step by step: [S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md)
+</details>
 
-## Team
-| Name | Role |
-|------|------|
-| B Nanditha | Team lead, Backend |
-| Anushka Anand | Backend |
-| Avani Anand Patil | Frontend |
-| Samaira Rawat | AI |
-| Chag Dhaarmi Nimishkumar | Maps & data |
+## 📚 Learn more
+
+| | |
+|---|---|
+| 🎬 [Demo script](docs/DEMO.md) | The 3-minute walkthrough for judges |
+| 🎨 [Prototype](docs/PROTOTYPE.md) | The Figma design every screen follows |
+| 📄 [Project explanation (PDF)](docs/SettleIn_Project_Explanation.pdf) | Features, RAG, security, in depth |
+| 🧠 [Decisions](docs/DECISIONS.md) | Every design choice and why we made it |
+| 🗺️ [Build plan & log](docs/PLAN.md) | How it was built, step by step |
+| 📘 [Step guides](docs/appdocs/) | One explainer per build step |
+
+## 🤝 Team MOSAIC
+
+| | Name | Role |
+|---|---|---|
+| ⭐ | **B Nanditha** | Team lead · Backend · Project design |
+| 🗺️ | **Chag Dhaarmi Nimishkumar** | Maps & data · Project design |
+| ⚙️ | **Anushka Anand** | Backend |
+| 🎨 | **Avani Anand Patil** | Frontend |
+| ✨ | **Samaira Rawat** | AI · Database |
+
+<div align="center">
+<br>
+
+**Every fresher deserves a friend on day one. 💛**
+
+<sub>Places and tips in this build are sample data for the Mystara 2.0 demo. Map data © OpenStreetMap contributors.</sub>
+
+</div>

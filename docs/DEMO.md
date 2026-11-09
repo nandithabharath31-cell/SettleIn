@@ -21,7 +21,12 @@ Run the app first (README → "Run it locally"). Use the one-click demo buttons 
 - **Tips to verify** → "Food court timing" → **✓ True** → "now Verified" (3rd senior).
 - **Hometown Buddy** → Karthik's request → **Accept**.
 
+## 3b. Day scholars (15 s)
+- Click your name (top right) → **My details** → **🚌 Day scholar** + area "Jayanagar" → **Save** → First 7 Days now shows "Plan your daily commute" and other day-scholar tasks; Hometown Buddy matches other day scholars from the same area.
+
 ## 4. Faculty Dr. Anitha Rao: the mystery feature (30 s)
+- Landing page → **For faculty** section → Faculty sign-up / log in.
+- Faculty don't see Senior Tips (student-to-student advice): no tab, no tips in map pins, and Ask SettleIn answers them only from class tips.
 - Log out → **Dr. Anitha · Faculty**. Signed up with `anitharao@pes.edu` (staff email + 6-digit code).
 - **Add a class tip** ("Bring a scientific calculator to every tutorial") → it appears for students under **Class Tips** and in Ask SettleIn.
 

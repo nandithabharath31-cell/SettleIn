@@ -47,7 +47,7 @@ function Answer({ reply, onAsk, navigate }) {
   );
 }
 
-function Ask({ params, navigate }) {
+function Ask({ user, params, navigate }) {
   const { data: samples } = useLoad(getSampleQuestions, [], "samples");
   const [messages, setMessages] = useState([]);   // [{ from: "me", text } | { from: "bot", reply }]
   const [input, setInput] = useState("");
@@ -91,7 +91,11 @@ function Ask({ params, navigate }) {
       <div className="page-head">
         <p className="kicker">Solve · Ask SettleIn</p>
         <h1>Ask anything about life near PES.</h1>
-        <p>Answers only from tips verified by 3 seniors, and class tips from PES faculty. No tip yet? It says so.</p>
+        <p>
+          {user.role === "faculty"
+            ? "For faculty, answers come only from class tips by PES faculty. No tip yet? It says so."
+            : "Answers only from tips verified by 3 seniors, and class tips from PES faculty. No tip yet? It says so."}
+        </p>
       </div>
 
       <div className="card chat-card">
@@ -100,12 +104,17 @@ function Ask({ params, navigate }) {
             <div className="try">
               <p className="kicker">Try asking</p>
               <div className="chips">
-                {(samples ?? []).slice(0, 8).map((s) => (
+                {(user.role === "faculty" ? [] : (samples ?? []).slice(0, 8)).map((s) => (
                   <button key={s.id} className="chip" onClick={() => send(s.question)}>{s.question}</button>
                 ))}
                 <button className="chip" onClick={() => send("Which textbook do I need for Engineering Mechanics?")}>
                   👩‍🏫 Which textbook for Mechanics?
                 </button>
+                {user.role === "faculty" && (
+                  <button className="chip" onClick={() => send("Does tutorial attendance count for Engineering Mathematics?")}>
+                    👩‍🏫 Does tutorial attendance count?
+                  </button>
+                )}
               </div>
             </div>
           )}

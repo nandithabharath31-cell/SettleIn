@@ -5,11 +5,11 @@
 >
 > | Who | Sprint job |
 > |-----|-----------|
-> | **Nanditha** (team lead, backend) | Backend: database, login, tips, buddy and rooms APIs, Supabase; demo and docs |
+> | **Nanditha** (team lead, backend, project design) | Backend: database, login, tips, buddy and rooms APIs, Supabase; project design; demo and docs |
+> | **Chag Dhaarmi** (maps & data, project design) | Student Map; project design; check the sample places' locations and the Emergency Card numbers |
 > | **Anushka** (backend) | Backend with Nanditha; **set up real email codes** (team Gmail + app password → `Backend/.env`, test with `python -m app.test_email <PES email>`; steps in `appdocs/S1-S2-login.md`) |
 > | **Avani** (frontend) | Frontend pages and phone-size check against the prototype |
-> | **Samaira** (AI) | Ask SettleIn (Gemini key in `Backend/.env` as `GEMINI_API_KEY`) |
-> | **Chag** (maps & data) | Student Map; check the sample places' locations and the Emergency Card numbers |
+> | **Samaira** (AI, database) | Ask SettleIn (Gemini key in `Backend/.env` as `GEMINI_API_KEY`); database (Supabase tables and data) |
 >
 > **Try the app:** demo logins Priya `PES1UG26CS999` / `demo1234` (fresher) and Anjali `PES1UG24CS101` / `senior1234` (senior). Running it: see the main [README](../README.md).
 

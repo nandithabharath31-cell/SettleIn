@@ -29,6 +29,7 @@ import ClassTips from "./pages/ClassTips";
 import Buddy from "./pages/Buddy";
 import Chat from "./pages/Chat";
 import Emergency from "./pages/Emergency";
+import Profile from "./pages/Profile";
 import "./App.css";
 import "./pages/pages.css";
 
@@ -55,12 +56,13 @@ const NAV = {
 function warmUp(role) {
   const common = [
     ["home", getHome], ["places", getPlaces], ["samples", getSampleQuestions],
-    ["tips::top", () => getTips("", "top")], ["tips::new", () => getTips("", "new")],
     ["classTips:", () => getClassTips("")],
   ];
+  // Senior Tips are for students only (D-35), so faculty don't preload them.
+  const tips = [["tips::top", () => getTips("", "top")], ["tips::new", () => getTips("", "new")]];
   const byRole = {
-    fresher: [["plan", getPlan], ["buddies", getBuddies], ["chats", getChats]],
-    senior: [["buddies", getBuddies], ["chats", getChats], ["toVerify", getTipsToVerify], ["myTips", getMyTips], ["unanswered", getUnanswered]],
+    fresher: [...tips, ["plan", getPlan], ["buddies", getBuddies], ["chats", getChats]],
+    senior: [...tips, ["buddies", getBuddies], ["chats", getChats], ["toVerify", getTipsToVerify], ["myTips", getMyTips], ["unanswered", getUnanswered]],
     faculty: [["unanswered", getUnanswered]],
   };
   prefetch([...common, ...(byRole[role] ?? [])]);
@@ -194,6 +196,16 @@ function App() {
     "Hometown Buddy": <Buddy {...pageProps} />,
     Chat: <Chat {...pageProps} />,
     "Emergency Card": <Emergency {...pageProps} />,
+    "My details": (
+      <Profile
+        user={user}
+        onSaved={(saved) => {
+          setUser(saved);
+          clearCache();          // plan and buddy matches depend on these details
+          warmUp(saved.role);
+        }}
+      />
+    ),
   };
 
   return (
@@ -225,7 +237,9 @@ function App() {
           <span className={`backend-dot ${backendStatus}`} title={`Backend ${backendStatus}`} />
           <button className="sos" onClick={() => navigate("Emergency Card")}>🚨 SOS</button>
           <span className="profile-chip">
-            <strong>{user.name}</strong>
+            <button className="chip-name" onClick={() => navigate("My details")} title="Edit my details">
+              <strong>{user.name}</strong>
+            </button>
             <span className={`role-badge ${user.role}`}>{roleLabel(user)}</span>
             <button onClick={handleLogout}>Log out</button>
           </span>

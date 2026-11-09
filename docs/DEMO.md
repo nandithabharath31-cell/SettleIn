@@ -12,10 +12,12 @@ Run the app first (README → "Run it locally"). Use the one-click demo buttons 
 - **Ask SettleIn** → chip "Where can I print or xerox near campus?" → answer citing a **verified senior tip** + **Show on map**.
 - Ask "What is the capital of France?" → **No verified tip yet** (never guesses; question goes to seniors).
 - Ask "Which textbook do I need for mechanics?" → answer from a **PES faculty** class tip (mystery feature).
-- **Hometown Buddy** → Anjali (also from Kerala, speaks Malayalam) → chat. Try sending a phone number → blocked.
+- **Hometown Buddy** → **🎓 Seniors**: Anjali (also from Kerala, speaks Malayalam) → chat. Try sending a phone number → blocked.
+- **🤝 Freshers like you**: Aditi (Kerala) said hi → **Accept** → batchmate chat. Try the filters (state, language, branch, hostel/PG).
+- **🏠 Kerala room**: group chat with Kerala freshers and seniors → post a hello.
 
 ## 3. Senior Anjali (45 s)
-- Log out → **Anjali · Senior**. Dashboard: tips to verify, buddy requests, my freshers 1/3.
+- Log out → **Anjali · Senior**. Dashboard: tips to verify, buddy requests, my freshers (no limit: seniors accept as many as they can help).
 - **Tips to verify** → "Food court timing" → **✓ True** → "now Verified" (3rd senior).
 - **Hometown Buddy** → Karthik's request → **Accept**.
 

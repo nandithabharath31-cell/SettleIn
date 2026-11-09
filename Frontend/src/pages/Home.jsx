@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { getHome, getUnanswered, toggleTask } from "../api";
 import { useLoad } from "../useLoad";
+import Skeleton from "../Skeleton";
 
 // AskBox: a question box that opens Ask SettleIn with the question filled in.
 function AskBox({ navigate }) {
@@ -101,6 +102,15 @@ function FresherHome({ user, data, navigate, reload }) {
                 <button className="link-button" onClick={() => navigate("Hometown Buddy")}>Find a buddy</button>
               </p>
             )}
+            {data.batchmate_requests > 0 && (
+              <p className="small">
+                🤝 {data.batchmate_requests} batchmate{data.batchmate_requests === 1 ? "" : "s"} said hi to you.{" "}
+                <button className="link-button" onClick={() => navigate("Hometown Buddy", { tab: "freshers" })}>Say hi back</button>
+              </p>
+            )}
+            <p className="small">
+              🏠 <button className="link-button" onClick={() => navigate("Hometown Buddy", { tab: "room" })}>Open your {user.home_state || "hometown"} room</button>
+            </p>
           </div>
         </div>
       </div>
@@ -117,7 +127,7 @@ function FresherHome({ user, data, navigate, reload }) {
 
 // Questions: questions Ask SettleIn couldn't answer, for seniors and faculty.
 function Questions({ navigate, target }) {
-  const { data } = useLoad(getUnanswered);
+  const { data } = useLoad(getUnanswered, [], "unanswered");
   if (!data) return null;
   return (
     <div className="card">
@@ -155,7 +165,7 @@ function SeniorHome({ user, data, navigate }) {
           <strong>{data.pending_requests}</strong><span>buddy requests</span>
         </button>
         <button className="card stat" onClick={() => navigate("Hometown Buddy")}>
-          <strong>{data.my_freshers}/3</strong><span>my freshers</span>
+          <strong>{data.my_freshers}</strong><span>my freshers</span>
         </button>
         <button className="card stat" onClick={() => navigate("Contribute", { tab: "mine" })}>
           <strong>{data.my_verified_tips}/{data.my_tips}</strong><span>my tips verified</span>
@@ -201,9 +211,9 @@ function FacultyHome({ user, data, navigate }) {
 
 // Home: loads /api/home and shows the right dashboard for the role.
 function Home({ user, navigate }) {
-  const { data, error, reload } = useLoad(getHome);
+  const { data, error, reload } = useLoad(getHome, [], "home");
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Loading…</p>;
+  if (!data) return <Skeleton />;
   if (data.role === "senior") return <SeniorHome user={user} data={data} navigate={navigate} />;
   if (data.role === "faculty") return <FacultyHome user={user} data={data} navigate={navigate} />;
   return <FresherHome user={user} data={data} navigate={navigate} reload={reload} />;

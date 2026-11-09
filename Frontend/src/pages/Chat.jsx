@@ -9,6 +9,7 @@ import { getMessages, reportBuddy, sendMessage } from "../api";
 function Chat({ params, navigate }) {
   const requestId = params.requestId;
   const [other, setOther] = useState(null);
+  const [kind, setKind] = useState("mentor");   // "mentor" (with a senior) or "peer" (batchmates)
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -23,6 +24,7 @@ function Chat({ params, navigate }) {
         const data = await getMessages(requestId, lastId.current);
         if (!alive) return;
         setOther(data.other);
+        setKind(data.kind ?? "mentor");
         if (data.messages.length) {
           lastId.current = data.messages[data.messages.length - 1].id;
           setMessages((m) => [...m, ...data.messages]);
@@ -68,13 +70,13 @@ function Chat({ params, navigate }) {
   if (!requestId) return <p className="error">No chat selected.</p>;
 
   return (
-    <div className="card chat-card">
+    <div className="card chat-card calm-chat">
       <div className="chat-head">
         <button className="btn small" onClick={() => navigate("Hometown Buddy")}>←</button>
         <div className="avatar small">{other?.name?.[0] ?? "…"}</div>
         <div>
           <strong>{other?.name ?? "Loading…"}</strong>
-          <p className="muted small">{other ? `${other.role === "senior" ? "Senior" : "Fresher"} · ${other.home_state}` : ""}</p>
+          <p className="muted small">{other ? `${kind === "peer" ? "Batchmate · Fresher" : other.role === "senior" ? "Senior" : "Fresher"} · ${other.home_state}` : ""}</p>
         </div>
         <button className="btn small danger" onClick={report} style={{ marginLeft: "auto" }}>⚑ Report & close</button>
       </div>

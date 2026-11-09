@@ -11,6 +11,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { getPlaces } from "../api";
 import { useLoad } from "../useLoad";
+import Skeleton from "../Skeleton";
 
 const CAMPUS = [12.935, 77.537];
 const ICONS = { Campus: "🎓", Food: "🍛", Print: "🖨️", Health: "💊", Transport: "🚇" };
@@ -36,12 +37,12 @@ function FlyTo({ place }) {
 }
 
 function MapPage({ params }) {
-  const { data: places, error } = useLoad(getPlaces);
+  const { data: places, error } = useLoad(getPlaces, [], "places");
   const [filter, setFilter] = useState("All");
   const [selectedId, setSelectedId] = useState(params.placeId ?? null);
 
   if (error) return <p className="error">{error}</p>;
-  if (!places) return <p className="muted">Loading map…</p>;
+  if (!places) return <Skeleton cards={2} />;
 
   const categories = ["All", ...new Set(places.map((p) => p.category))];
   const shown = places.filter((p) => filter === "All" || p.category === filter);

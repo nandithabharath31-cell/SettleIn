@@ -8,7 +8,11 @@
 // useState lets a component remember a value and redraw when it changes.
 // useEffect runs code after the component appears (e.g. asking the backend).
 import { useEffect, useState } from "react";
-import { checkBackend, getMe, getToken, logout } from "./api";
+import {
+  checkBackend, getBuddies, getChats, getClassTips, getHome, getMe, getMyTips, getPlaces,
+  getPlan, getSampleQuestions, getTips, getTipsToVerify, getToken, getUnanswered, logout,
+} from "./api";
+import { clearCache, prefetch } from "./useLoad";
 import { yearLabel } from "./pes";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -46,6 +50,22 @@ const NAV = {
   ],
 };
 
+// warmUp: right after login, loads the main pages' data in the background (all at
+// once), so opening any page from the sidebar is instant. Keys match the pages' useLoad keys.
+function warmUp(role) {
+  const common = [
+    ["home", getHome], ["places", getPlaces], ["samples", getSampleQuestions],
+    ["tips::top", () => getTips("", "top")], ["tips::new", () => getTips("", "new")],
+    ["classTips:", () => getClassTips("")],
+  ];
+  const byRole = {
+    fresher: [["plan", getPlan], ["buddies", getBuddies], ["chats", getChats]],
+    senior: [["buddies", getBuddies], ["chats", getChats], ["toVerify", getTipsToVerify], ["myTips", getMyTips], ["unanswered", getUnanswered]],
+    faculty: [["unanswered", getUnanswered]],
+  };
+  prefetch([...common, ...(byRole[role] ?? [])]);
+}
+
 // roleLabel: "Fresher", "Senior · 3rd year" or "PES faculty".
 function roleLabel(user) {
   if (user.role === "faculty") return "PES faculty";
@@ -72,6 +92,7 @@ function App() {
       getMe()
         .then((me) => {
           setUser(me);
+          warmUp(me.role);
           setActivePage("Home");
         })
         .catch(() => logout());
@@ -88,6 +109,8 @@ function App() {
   }
 
   function handleLoggedIn(profile) {
+    clearCache();              // a new person: never show the previous person's data
+    warmUp(profile.role);
     setUser(profile);
     setPending(null);
     setActivePage("Home");
@@ -96,6 +119,7 @@ function App() {
 
   function handleLogout() {
     logout();
+    clearCache();
     setUser(null);
     setActivePage("Landing");
   }

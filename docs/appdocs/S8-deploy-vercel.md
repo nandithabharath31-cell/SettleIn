@@ -22,7 +22,7 @@ Two Vercel projects from the **same GitHub repo**, each with its own **Root Dire
 ## Code changes for Vercel
 | File | Change | Why |
 |------|--------|-----|
-| `Backend/main.py` (unchanged entry) | Vercel's **FastAPI preset** finds `main.py` and its `app` by itself | No extra entry file or rewrites needed |
+| `Backend/vercel.json` | `builds` main.py with `@vercel/python`; `routes` every path to it (original path kept) | Works whatever the Framework Preset says |
 | `Backend/app/db.py` | No `data/` folder unless using SQLite; on Vercel, a clear error if `DATABASE_URL` is missing | Vercel's disk is read-only |
 | `Backend/main.py` | `ALLOWED_ORIGINS` setting for CORS | The deployed frontend's address must be allowed |
 | `Frontend/.env.example` | New | Documents `VITE_API_URL` |
@@ -38,7 +38,7 @@ Two Vercel projects from the **same GitHub repo**, each with its own **Root Dire
 1. Vercel dashboard → **Add New… → Project** → find **SettleIn** → **Import**. (Not listed? Click **Adjust GitHub App Permissions** and give Vercel access to the repo.)
 2. **Project Name:** `settlein-api`
 3. **Root Directory:** click **Edit** → choose **`Backend`** → Continue.
-4. **Framework Preset:** **FastAPI** (Vercel usually detects it; pick it if it shows something else).
+4. **Framework Preset:** anything (**Other** or **FastAPI**): `Backend/vercel.json` decides how the backend is built. Vercel may show a note that project build settings don't apply; that's expected.
 5. **Environment Variables** — add each one (copy the values from your `Backend/.env`; they stay secret in Vercel):
    | Name | Value |
    |------|-------|
@@ -69,7 +69,8 @@ From now on, every `git push` to `main` redeploys both projects automatically.
 ## Problems and fixes
 | What you see | Fix |
 |--------------|-----|
-| Every address (even `/` and `/docs`) says `{"detail":"Not Found"}` | An old `vercel.json` rewrite sent every request to `/api/index`. Removed: use Framework Preset **FastAPI**, no `vercel.json` (fixed 2026-10-18) |
+| Every address (even `/` and `/docs`) says `{"detail":"Not Found"}` | An old `vercel.json` *rewrite* sent every request to `/api/index`. Replaced by `builds` + `routes` to `main.py` (fixed 2026-10-18) |
+| Vercel's own "404 NOT_FOUND" page and the deployment took ~2 s | Nothing was built (preset Other, no `vercel.json`). Fixed by `Backend/vercel.json` |
 | `500 FUNCTION_INVOCATION_FAILED` right after deploying | The deployed code is older than the Vercel fixes (push first), or `DATABASE_URL` is missing: see **Logs** |
 | App says "Can't reach the SettleIn server" | `VITE_API_URL` wrong (check it, redeploy the frontend), or `ALLOWED_ORIGINS` missing / has a trailing `/` (fix, redeploy the backend). Browser DevTools → Console shows "CORS" if it's the second |
 | `/api/health` gives 500 | settlein-api → **Logs**. "DATABASE_URL is not set" → add it and redeploy |

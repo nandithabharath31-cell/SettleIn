@@ -75,7 +75,7 @@ const signatureFeatures = [
 // Safety rules shown as small chips under the features.
 const safetyChips = [
   "Opt-in only",
-  "Seniors: max 3 freshers",
+  "Seniors choose who they guide",
   "Seniors never message first",
   "In-app chat, no numbers",
   "Report & block",
@@ -84,11 +84,11 @@ const safetyChips = [
 
 // Team MOSAIC, from the pitch deck's team slide.
 const team = [
-  { name: "B Nanditha", role: "Team lead · Frontend" },
-  { name: "Avani Anand Patil", role: "Backend" },
+  { name: "B Nanditha", role: "Team lead · Backend" },
+  { name: "Anushka Anand", role: "Backend" },
+  { name: "Avani Anand Patil", role: "Frontend" },
   { name: "Samaira Rawat", role: "AI" },
   { name: "Chag Dhaarmi Nimishkumar", role: "Maps & data" },
-  { name: "Anushka Anand", role: "UI design" },
 ];
 
 // Skyline: a simple drawing of Bengaluru along the bottom of the hero

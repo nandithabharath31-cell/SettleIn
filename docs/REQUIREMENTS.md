@@ -100,7 +100,7 @@ Audit: 2026-10-16. Updated with decisions: 2026-10-17 (all decided, D-1 to D-28)
 | BD-1 | Two lists: **seniors** to guide you (up to 3) and **freshers** from home (up to 5) | S6n, S7; D-8 | ✅ 4.1 |
 | BD-2 | Matching score: home state 3 pts, each shared **language** 2 pts, branch 1 pt | S6n; D-8 | ✅ 4.1 |
 | BD-3 | **Opt-in** only | S6, S6n; D-8 | ✅ 1.3, 4.1 |
-| BD-4 | Seniors take **max 3** freshers | S6, S6n; D-8 | ✅ 4.2 |
+| BD-4 | ~~Seniors take **max 3** freshers~~ **Removed (D-33):** no limit; each senior accepts or declines every request | S6, S6n; D-8, D-33 | ✖️ dropped: update slide 6 wording |
 | BD-5 | Seniors **never message first** | S6, S6n; D-8 | ✅ 4.2 |
 | BD-6 | Say hi → accept → in-app chat; **no phone numbers** shown | S6, S7 | ✅ 4.2, 4.3 |
 | BD-7 | **Report & block**; a reported user leaves the buddy pool | S6, S6n; D-8 | ✅ 4.4 |

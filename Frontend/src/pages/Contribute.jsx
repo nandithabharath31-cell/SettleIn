@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { addTip, editTip, getMyTips, getPlaces, getTipsToVerify, voteTip } from "../api";
 import { useLoad } from "../useLoad";
+import Skeleton from "../Skeleton";
 import { TipCard } from "./Tips";
 
 // Same list as TIP_CATEGORIES in Backend/app/content_routes.py.
@@ -14,7 +15,7 @@ const TIP_CATEGORIES = ["Food", "Print", "SIM", "Banking", "Transport", "Hostel"
 
 // TipForm: add or edit a tip. "initial" fills the fields when editing.
 function TipForm({ initial, onSaved, submitLabel }) {
-  const { data: places } = useLoad(getPlaces);
+  const { data: places } = useLoad(getPlaces, [], "places");
   const [form, setForm] = useState(initial);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,7 +73,7 @@ function TipForm({ initial, onSaved, submitLabel }) {
 
 // Verify: the Help verify list.
 function Verify({ navigate }) {
-  const { data, error, reload } = useLoad(getTipsToVerify);
+  const { data, error, reload } = useLoad(getTipsToVerify, [], "toVerify");
   const [message, setMessage] = useState("");
 
   async function vote(tip, value) {
@@ -86,7 +87,7 @@ function Verify({ navigate }) {
   }
 
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Loading…</p>;
+  if (!data) return <Skeleton />;
   return (
     <>
       {message && <p className="success">{message}</p>}
@@ -108,10 +109,10 @@ function Verify({ navigate }) {
 
 // MyTips: my tips, with an inline edit form.
 function MyTips({ navigate }) {
-  const { data, error, reload } = useLoad(getMyTips);
+  const { data, error, reload } = useLoad(getMyTips, [], "myTips");
   const [editing, setEditing] = useState(null);
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Loading…</p>;
+  if (!data) return <Skeleton />;
   if (data.length === 0) return <p className="empty">You haven't added a tip yet.</p>;
   return (
     <div className="grid two">

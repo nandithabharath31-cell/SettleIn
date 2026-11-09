@@ -3,7 +3,7 @@
 #   - refresh_tip_status: the 3-vote / 3-report rules (what the triggers in
 #     docs/database/01_setup.sql do, written in Python so they work on SQLite too)
 #   - walk_minutes: walking time from the PES main gate to a map pin
-#   - author_label / tip_json: how a tip is sent to the frontend
+#   - author_label / tips_json / tip_json: how tips are sent to the frontend (batched)
 
 import math
 import re
@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .db import Place, Report, Tip, User, Vote
+from .db import Place, Report, Tip, TipReaction, User, Vote
 
 MAIN_GATE = (12.935866, 77.53652)   # PES University Main Gate (places.csv)
 VERIFY_VOTES = 3                    # 3 seniors confirm -> Verified
@@ -83,31 +83,64 @@ def author_label(user: User | None) -> str:
     return f"{user.name} · {year}{endings.get(year, 'th')} year, {user.branch}"
 
 
-def tip_json(db: Session, tip: Tip, viewer: User | None = None) -> dict:
-    """Everything the frontend shows for one tip."""
-    author = db.get(User, tip.author_id) if tip.author_id else None
-    place = db.get(Place, tip.place_id) if tip.place_id else None
-    true_votes = db.scalar(select(func.count()).select_from(Vote).where(Vote.tip_id == tip.id, Vote.value == "true"))
-    my_vote = None
+def tips_json(db: Session, tips: list[Tip], viewer: User | None = None) -> list[dict]:
+    """Everything the frontend shows for a LIST of tips, loaded in 5 batch queries
+    (authors, places, vote counts, my votes, ratings) instead of 5 queries per tip.
+    The database is far away (Supabase, ~130 ms per trip), so batching is what makes
+    pages like Senior Tips load fast."""
+    if not tips:
+        return []
+    ids = [t.id for t in tips]
+    author_ids = {t.author_id for t in tips if t.author_id}
+    place_ids = {t.place_id for t in tips if t.place_id}
+    authors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(author_ids)))} if author_ids else {}
+    places = {p.id: p for p in db.scalars(select(Place).where(Place.id.in_(place_ids)))} if place_ids else {}
+    true_votes = dict(db.execute(
+        select(Vote.tip_id, func.count()).where(Vote.tip_id.in_(ids), Vote.value == "true").group_by(Vote.tip_id)
+    ).all())
+    my_votes = {}
     if viewer is not None:
-        vote = db.get(Vote, (tip.id, viewer.id))
-        my_vote = vote.value if vote else None
-    if tip.status == "verified":
-        badge = "verified" if is_fresh(tip) else "may_be_outdated"
-    else:
-        badge = tip.status
-    return {
-        "id": tip.id,
-        "title": tip.title,
-        "body": tip.body,
-        "category": tip.category,
-        "status": tip.status,
-        "badge": badge,
-        "verified_by": true_votes,
-        "author": author_label(author),
-        "is_mine": viewer is not None and tip.author_id == viewer.id,
-        "my_vote": my_vote,
-        "source": tip.source,
-        "place": {"id": place.id, "name": place.name} if place else None,
-        "created_at": tip.created_at.isoformat(),
-    }
+        my_votes = {v.tip_id: v.value for v in db.scalars(select(Vote).where(Vote.tip_id.in_(ids), Vote.voter_id == viewer.id))}
+    # 👍 / 👎 ratings (D-32): counts, score and this viewer's own choice.
+    up, down, mine = {}, {}, {}
+    for r in db.scalars(select(TipReaction).where(TipReaction.tip_id.in_(ids))):
+        if r.value > 0:
+            up[r.tip_id] = up.get(r.tip_id, 0) + 1
+        else:
+            down[r.tip_id] = down.get(r.tip_id, 0) + 1
+        if viewer is not None and r.user_id == viewer.id:
+            mine[r.tip_id] = r.value
+
+    result = []
+    for tip in tips:
+        if tip.status == "verified":
+            badge = "verified" if is_fresh(tip) else "may_be_outdated"
+        else:
+            badge = tip.status
+        place = places.get(tip.place_id)
+        my = mine.get(tip.id, 0)
+        result.append({
+            "id": tip.id,
+            "title": tip.title,
+            "body": tip.body,
+            "category": tip.category,
+            "status": tip.status,
+            "badge": badge,
+            "verified_by": true_votes.get(tip.id, 0),
+            "author": author_label(authors.get(tip.author_id)),
+            "is_mine": viewer is not None and tip.author_id == viewer.id,
+            "my_vote": my_votes.get(tip.id),
+            "helpful": up.get(tip.id, 0),
+            "not_helpful": down.get(tip.id, 0),
+            "score": up.get(tip.id, 0) - down.get(tip.id, 0),
+            "my_reaction": "up" if my > 0 else "down" if my < 0 else None,
+            "source": tip.source,
+            "place": {"id": place.id, "name": place.name} if place else None,
+            "created_at": tip.created_at.isoformat(),
+        })
+    return result
+
+
+def tip_json(db: Session, tip: Tip, viewer: User | None = None) -> dict:
+    """Everything the frontend shows for one tip (after a vote, edit or rating)."""
+    return tips_json(db, [tip], viewer)[0]

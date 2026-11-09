@@ -7,13 +7,14 @@
 import { useState } from "react";
 import { getPlan, toggleTask } from "../api";
 import { useLoad } from "../useLoad";
+import Skeleton from "../Skeleton";
 
 function Plan({ user, navigate }) {
-  const { data: tasks, error, reload } = useLoad(getPlan);
+  const { data: tasks, error, reload } = useLoad(getPlan, [], "plan");
   const [openDay, setOpenDay] = useState(null);
 
   if (error) return <p className="error">{error}</p>;
-  if (!tasks) return <p className="muted">Loading…</p>;
+  if (!tasks) return <Skeleton cards={3} />;
 
   const done = tasks.filter((t) => t.done).length;
   // Group the tasks by day: { 1: [...], 2: [...] }

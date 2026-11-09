@@ -415,20 +415,173 @@
 
 /* TIPS + CONTRIBUTE */
 
-.tip-card h3 {
-  margin: 10px 0 6px;
-  font-size: 17px;
+.tip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 16px;
+  padding: 20px 22px;
+  transition: box-shadow 0.2s, transform 0.2s;
 }
 
-.tip-card p {
-  margin: 4px 0;
+.tip-card:hover {
+  box-shadow: 0 10px 30px rgba(21, 30, 44, 0.09);
+  transform: translateY(-1px);
+}
+
+.tip-card h3 {
+  margin: 12px 0 6px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tip-body {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #2a3443;
+}
+
+.tip-author {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--muted);
 }
 
 .tip-top {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
+}
+
+.badge.category {
+  background: #f3eee5;
+  color: var(--navy);
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.tip-score {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tip-score.good {
+  color: var(--green);
+}
+
+.tip-score.bad {
+  color: #be123c;
+}
+
+.tip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* 👍 / 👎 / Report buttons (look like the reference design) */
+.react {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.react:hover:not(:disabled) {
+  border-color: var(--amber);
+  background: #fffaf2;
+}
+
+.react:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.react.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.react.on.down {
+  background: #be123c;
+  border-color: #be123c;
+}
+
+/* a selected button stays dark when hovered (otherwise white text on cream disappears) */
+.react.on:hover:not(:disabled) {
+  background: var(--navy-2);
+  border-color: var(--navy-2);
+}
+
+.react.on.down:hover:not(:disabled) {
+  background: #9f1239;
+  border-color: #9f1239;
+}
+
+.react:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* "📍 Place" link next to the author's name */
+.place-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 10px;
+  color: #b7791f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.place-link:hover {
+  text-decoration: underline;
+}
+
+.tips-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sort-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #ece4d6;
+  border-radius: 12px;
+}
+
+.sort-switch button {
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sort-switch button.active {
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: 0 2px 8px rgba(21, 30, 44, 0.08);
 }
 
 .narrow {
@@ -625,3 +778,377 @@
     align-items: flex-start;
   }
 }
+
+/* LOADING: shimmering placeholders (first visit only) and a soft fade while a
+   new filter loads (the old list stays visible instead of a blank page) */
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 160px;
+}
+
+.skeleton {
+  display: block;
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #efe8dc 25%, #f8f3ea 50%, #efe8dc 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton.short {
+  width: 30%;
+  height: 20px;
+  border-radius: 999px;
+}
+
+.skeleton.title {
+  width: 70%;
+  height: 18px;
+}
+
+.skeleton.half {
+  width: 45%;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* HOMETOWN BUDDY: filters, batchmate requests, hometown room (D-34) */
+
+.buddy-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.buddy-filters select {
+  border: 1px solid var(--border);
+  background: var(--white);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.buddy-filters select:focus {
+  outline: 2px solid var(--amber);
+}
+
+.card.amber-soft {
+  background: #fff7e8;
+  border-color: #f6d9a8;
+}
+
+.room-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.room-head p {
+  margin: 0;
+}
+
+.room-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  font-size: 22px;
+}
+
+.room-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.room-msg.mine {
+  align-items: flex-end;
+}
+
+.room-sender {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.room-sender em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.room-report {
+  background: none;
+  border: none;
+  padding: 0 0 0 8px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.room-report:hover {
+  opacity: 1;
+  color: #be123c;
+}
+
+/* HOMETOWN BUDDY, calmer look (amber only as a small accent) */
+
+.buddy-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.buddy-layout.no-side {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.buddy-main {
+  order: 1;
+  min-width: 0;
+}
+
+.chats-panel {
+  order: 2;
+  position: sticky;
+  top: 80px;
+  padding: 16px;
+  min-width: 0;            /* let long message previews shrink (they end with ...) */
+}
+
+.chats-panel .chat-row {
+  min-width: 0;
+  width: 100%;
+}
+
+.chats-panel .chat-row {
+  border-top: none;
+  border-radius: 12px;
+  padding: 10px 8px;
+}
+
+.chats-panel .chat-row:hover {
+  background: #faf7f1;
+}
+
+.chat-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+}
+
+.chat-kind {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.chat-last {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chats-panel .chat-open {
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.avatar.soft {
+  color: var(--navy);
+  font-size: 18px;
+}
+
+.person-meta {
+  margin: 2px 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.buddy-page .person strong {
+  font-size: 16px;
+}
+
+.match-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.match-chips span {
+  background: #f4efe6;
+  color: var(--navy);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.buddy-page .card.person {
+  flex-wrap: wrap;            /* details on top, buttons in a footer row below */
+  align-content: flex-start;
+  box-shadow: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.buddy-page .card.person .person-actions {
+  flex-basis: 100%;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1ece3;
+}
+
+.buddy-page .card.person:hover {
+  border-color: #e3d9c8;
+  box-shadow: 0 6px 20px rgba(21, 30, 44, 0.06);
+}
+
+/* "Say hi": calm outline, warms to amber on hover */
+.btn-hi {
+  border: 1.5px solid var(--navy);
+  background: var(--white);
+  color: var(--navy);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-hi:hover {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+
+.btn-ghost {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 4px 6px;
+}
+
+.btn-ghost:hover {
+  color: #be123c;
+}
+
+/* Batchmates who said hi: white card, thin amber stripe */
+.card.incoming {
+  border-left: 4px solid var(--amber);
+  margin-bottom: 16px;
+  box-shadow: none;
+}
+
+.card.incoming .card.person {
+  border: none;
+  padding: 6px 0;
+}
+
+/* Filter bar */
+.buddy-page .buddy-filters {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.buddy-page .buddy-filters select {
+  background: #faf7f1;
+  border-color: transparent;
+}
+
+.filter-count {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.safety-line {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Calm chat bubbles in buddy chats and hometown rooms: my messages pale amber */
+.calm-chat .bubble.me {
+  background: #fdecd0;
+  color: var(--navy);
+}
+
+.calm-chat .bubble.bot {
+  background: #f4f1ec;
+}
+
+@media (max-width: 860px) {
+  .buddy-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chats-panel {
+    order: 0;
+    position: static;
+  }
+
+  .filter-count {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+

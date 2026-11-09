@@ -13,8 +13,8 @@ Built by **Team MOSAIC** (PES University) for **Mystara 2.0 — Open Innovation*
 | Settle | Student Map | Places seniors recommend near campus, plus metro and bus stops |
 | Solve | Ask SettleIn | AI chat that answers only from verified senior tips and official PES FAQs |
 | Solve | Emergency Card | Official emergency numbers, one tap, no login |
-| Belong | Senior Tips | Seniors post tips; 3 other seniors confirm before the AI can use them |
-| Belong | Hometown Buddy | Meet seniors and freshers from your home state through in-app chat |
+| Belong | Senior Tips | Seniors post tips; 3 other seniors confirm before the AI can use them; everyone can rate tips 👍/👎 (Top rated / Newest) |
+| Belong | Hometown Buddy | Senior mentors, batchmates (fresher ↔ fresher) with filters by state, language, branch and hostel/PG, and a group room for your home state; all chat stays in the app |
 | ✨ New | Class Tips (mystery feature) | PES faculty, verified by their official `name@pes.edu` email, tell freshers how to take their class |
 
 **Accounts (fully authenticated, D-26):** students register with their **SRN and a new SettleIn password** (never their PES password). Their PES email `<SRN>@stu.pes.edu` is filled in automatically and must be proven with a **6-digit code** before the account works. Passwords are stored only as bcrypt hashes; after login the backend gives the browser a signed token (JWT). The year in the SRN tells the app who is a senior; seniors also get a **Contribute** tab to post and verify tips. Only the landing page and the Emergency Card work without logging in.
@@ -97,7 +97,7 @@ Open the `Local:` address it prints (usually http://localhost:5173). The top bar
 **Secrets** (`Backend/.env`, never committed; names only in `.env.example`): `JWT_SECRET`, `SMTP_USER`, `SMTP_PASS`, `DATABASE_URL` (optional, Supabase), `GEMINI_API_KEY`.
 
 ## Deploy (Vercel)
-Two Vercel projects from this repo: **Backend** (root `Backend`, preset FastAPI, env vars `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ALLOWED_ORIGINS`) and **Frontend** (root `Frontend`, preset Vite, env var `VITE_API_URL`). Step by step: [docs/appdocs/S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md).
+Two Vercel projects from this repo: **Backend** (root `Backend`, built by `Backend/vercel.json`, env vars `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ALLOWED_ORIGINS`) and **Frontend** (root `Frontend`, preset Vite, env var `VITE_API_URL`). Step by step: [docs/appdocs/S8-deploy-vercel.md](docs/appdocs/S8-deploy-vercel.md).
 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): 3-hour sprint plan (S0–S7), checklist and progress log
@@ -113,8 +113,8 @@ Two Vercel projects from this repo: **Backend** (root `Backend`, preset FastAPI,
 ## Team
 | Name | Role |
 |------|------|
-| B Nanditha | Team lead, Frontend |
-| Avani Anand Patil | Backend |
+| B Nanditha | Team lead, Backend |
+| Anushka Anand | Backend |
+| Avani Anand Patil | Frontend |
 | Samaira Rawat | AI |
 | Chag Dhaarmi Nimishkumar | Maps & data |
-| Anushka Anand | UI design |

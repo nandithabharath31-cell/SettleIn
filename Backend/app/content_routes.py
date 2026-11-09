@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 
 from .db import (
     BuddyRequest, ClassTip, Place, PlanProgress, PlanTask, Report, SampleQuestion,
-    Tip, UnansweredQuestion, User, Vote, get_db,
+    Tip, TipReaction, UnansweredQuestion, User, Vote, get_db,
 )
-from .helpers import check_safe_text, refresh_tip_status, tip_json, walk_minutes
+from .helpers import check_safe_text, refresh_tip_status, tip_json, tips_json, walk_minutes
 from .security import current_user, faculty_only, senior_only
 
 router = APIRouter(prefix="/api")
@@ -27,10 +27,13 @@ CLASS_TIP_CATEGORIES = ["Textbooks", "Notebooks", "Assignments", "Attendance", "
 @router.get("/places")
 def list_places(user: User = Depends(current_user), db: Session = Depends(get_db)):
     places = db.scalars(select(Place).order_by(Place.category, Place.name)).all()
+    # Verified senior tips about each place (map popups), fetched in ONE query for all places.
+    tips_by_place = {}
+    for t in db.scalars(select(Tip).where(Tip.place_id.is_not(None), Tip.status == "verified")):
+        tips_by_place.setdefault(t.place_id, []).append(t)
     result = []
     for p in places:
-        # Verified senior tips about this place, shown in its map popup.
-        tips = db.scalars(select(Tip).where(Tip.place_id == p.id, Tip.status == "verified")).all()
+        tips = tips_by_place.get(p.id, [])
         result.append({
             "id": p.id, "name": p.name, "category": p.category, "lat": p.lat, "lng": p.lng,
             "timings": p.timings, "description": p.description, "walk_min": walk_minutes(p.lat, p.lng),
@@ -50,9 +53,11 @@ def get_plan(user: User = Depends(current_user), db: Session = Depends(get_db)):
         query = query.where(PlanTask.applies_to.in_(["all", user.stay]))
     tasks = db.scalars(query).all()
     done = set(db.scalars(select(PlanProgress.task_id).where(PlanProgress.user_id == user.id)).all())
+    place_ids = {t.place_id for t in tasks if t.place_id}
+    places = {p.id: p for p in db.scalars(select(Place).where(Place.id.in_(place_ids)))} if place_ids else {}
     result = []
     for t in tasks:
-        place = db.get(Place, t.place_id) if t.place_id else None
+        place = places.get(t.place_id)
         result.append({
             "id": t.id, "day": t.day, "day_title": t.day_title, "task": t.task, "category": t.category,
             "applies_to": t.applies_to, "where_to_go": t.where_to_go, "what_to_carry": t.what_to_carry,
@@ -114,14 +119,45 @@ def check_tip_input(db: Session, data: TipIn) -> Place | None:
     return place
 
 
-# GET /api/tips?category=Food
+# GET /api/tips?category=Food&sort=top
 # Everyone: verified tips (badge "verified" or "may_be_outdated"). Hidden tips never appear.
+# sort: "top" = highest 👍 score first (ties: newest), anything else = newest verified first.
 @router.get("/tips")
-def list_tips(category: str = "", user: User = Depends(current_user), db: Session = Depends(get_db)):
+def list_tips(category: str = "", sort: str = "top", user: User = Depends(current_user), db: Session = Depends(get_db)):
     query = select(Tip).where(Tip.status == "verified").order_by(Tip.last_verified.desc())
     if category:
         query = query.where(Tip.category == category)
-    return {"categories": TIP_CATEGORIES, "tips": [tip_json(db, t, user) for t in db.scalars(query).all()]}
+    tips = tips_json(db, db.scalars(query).all(), user)
+    if sort == "top":
+        tips.sort(key=lambda t: t["score"], reverse=True)   # stable: equal scores stay newest-first
+    return {"categories": TIP_CATEGORIES, "tips": tips}
+
+
+class ReactIn(BaseModel):
+    value: str   # "up" (helpful) or "down" (not helpful)
+
+
+# POST /api/tips/{id}/react  (anyone logged in, on verified tips, never their own)
+# 👍 / 👎 a tip. Same choice again = undo; the other choice = switch. Returns the updated tip.
+@router.post("/tips/{tip_id}/react")
+def react_tip(tip_id: int, data: ReactIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if data.value not in ("up", "down"):
+        raise HTTPException(400, "Choose up or down")
+    tip = db.get(Tip, tip_id)
+    if tip is None or tip.status != "verified":
+        raise HTTPException(404, "Tip not found")
+    if tip.author_id == user.id:
+        raise HTTPException(403, "You can't rate your own tip")
+    value = 1 if data.value == "up" else -1
+    reaction = db.get(TipReaction, (tip.id, user.id))
+    if reaction is None:
+        db.add(TipReaction(tip_id=tip.id, user_id=user.id, value=value))
+    elif reaction.value == value:
+        db.delete(reaction)          # clicked the same button again: undo
+    else:
+        reaction.value = value       # switched from 👍 to 👎 or back
+    db.commit()
+    return tip_json(db, tip, user)
 
 
 # GET /api/tips/to-verify  (seniors) -> unverified tips by others, for "Help verify"
@@ -129,14 +165,14 @@ def list_tips(category: str = "", user: User = Depends(current_user), db: Sessio
 def tips_to_verify(user: User = Depends(senior_only), db: Session = Depends(get_db)):
     query = select(Tip).where(Tip.status == "unverified").order_by(Tip.created_at.desc())
     tips = [t for t in db.scalars(query).all() if t.author_id != user.id]
-    return [tip_json(db, t, user) for t in tips]
+    return tips_json(db, tips, user)
 
 
 # GET /api/tips/mine  (seniors) -> my tips with their status
 @router.get("/tips/mine")
 def my_tips(user: User = Depends(senior_only), db: Session = Depends(get_db)):
     query = select(Tip).where(Tip.author_id == user.id).order_by(Tip.created_at.desc())
-    return [tip_json(db, t, user) for t in db.scalars(query).all()]
+    return tips_json(db, db.scalars(query).all(), user)
 
 
 # POST /api/tips  (seniors only; freshers get 403) -> new tip, starts Unverified
@@ -224,9 +260,10 @@ class ClassTipIn(BaseModel):
     body: str = Field(min_length=5, max_length=300)
 
 
-def class_tip_json(db: Session, tip: ClassTip, viewer: User) -> dict:
-    """What the frontend shows for one class tip."""
-    author = db.get(User, tip.author_id)
+def class_tip_json(db: Session, tip: ClassTip, viewer: User, authors: dict | None = None) -> dict:
+    """What the frontend shows for one class tip. "authors" (id -> User) can be passed
+    in by list routes so the authors are fetched once, not once per tip."""
+    author = (authors or {}).get(tip.author_id) or db.get(User, tip.author_id)
     return {
         "id": tip.id, "subject": tip.subject, "category": tip.category, "body": tip.body,
         "author": author.name if author else "PES faculty",
@@ -244,10 +281,13 @@ def list_class_tips(subject: str = "", user: User = Depends(current_user), db: S
     if subject:
         query = query.where(ClassTip.subject == subject)
     subjects = db.scalars(select(ClassTip.subject).distinct().order_by(ClassTip.subject)).all()
+    tips = db.scalars(query).all()
+    author_ids = {t.author_id for t in tips}
+    authors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(author_ids)))} if author_ids else {}
     return {
         "subjects": subjects,
         "categories": CLASS_TIP_CATEGORIES,
-        "tips": [class_tip_json(db, t, user) for t in db.scalars(query).all()],
+        "tips": [class_tip_json(db, t, user, authors) for t in tips],
     }
 
 
@@ -280,24 +320,31 @@ def delete_class_tip(tip_id: int, user: User = Depends(faculty_only), db: Sessio
 @router.get("/home")
 def home(user: User = Depends(current_user), db: Session = Depends(get_db)):
     count = lambda q: db.scalar(select(func.count()).select_from(q.subquery()))  # noqa: E731
-    verified_tips = count(select(Tip.id).where(Tip.status == "verified"))
-    class_tips = count(select(ClassTip.id))
-    unanswered_n = count(select(UnansweredQuestion.id))
+    # The three totals every Home page shows, in ONE database trip.
+    verified_tips, class_tips, unanswered_n = db.execute(select(
+        select(func.count()).select_from(Tip).where(Tip.status == "verified").scalar_subquery(),
+        select(func.count()).select_from(ClassTip).scalar_subquery(),
+        select(func.count()).select_from(UnansweredQuestion).scalar_subquery(),
+    )).one()
 
     if user.role == "fresher":
         tasks = get_plan(user, db)
         next_task = next((t for t in tasks if not t["done"]), None)
-        req = db.scalar(select(BuddyRequest).where(BuddyRequest.fresher_id == user.id,
+        # My senior mentor (accepted first), and batchmates waiting for my answer (D-34).
+        req = db.scalar(select(BuddyRequest).where(BuddyRequest.fresher_id == user.id, BuddyRequest.kind == "mentor",
                                                    BuddyRequest.status.in_(["accepted", "pending"]))
                         .order_by(BuddyRequest.status))
         buddy = None
         if req:
             senior = db.get(User, req.senior_id)
             buddy = {"status": req.status, "name": senior.name, "request_id": req.id}
+        batchmate_requests = count(select(BuddyRequest.id).where(
+            BuddyRequest.senior_id == user.id, BuddyRequest.kind == "peer", BuddyRequest.status == "pending"))
         return {
             "role": "fresher", "next_task": next_task,
             "plan_done": sum(t["done"] for t in tasks), "plan_total": len(tasks),
-            "buddy": buddy, "verified_tips": verified_tips, "class_tips": class_tips,
+            "buddy": buddy, "batchmate_requests": batchmate_requests,
+            "verified_tips": verified_tips, "class_tips": class_tips,
         }
 
     if user.role == "senior":

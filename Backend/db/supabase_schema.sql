@@ -25,6 +25,15 @@ CREATE TABLE places (
 	UNIQUE (name)
 );
 
+CREATE TABLE rooms (
+	id SERIAL NOT NULL, 
+	state VARCHAR(40) NOT NULL, 
+	name VARCHAR(80) NOT NULL, 
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	PRIMARY KEY (id), 
+	UNIQUE (state)
+);
+
 CREATE TABLE sample_questions (
 	id SERIAL NOT NULL, 
 	question TEXT NOT NULL, 
@@ -59,6 +68,7 @@ CREATE TABLE buddy_requests (
 	id SERIAL NOT NULL, 
 	fresher_id INTEGER NOT NULL, 
 	senior_id INTEGER NOT NULL, 
+	kind VARCHAR(10) NOT NULL, 
 	status VARCHAR(10) NOT NULL, 
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
 	PRIMARY KEY (id), 
@@ -102,6 +112,18 @@ CREATE TABLE plan_tasks (
 	senior_tip TEXT NOT NULL, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(place_id) REFERENCES places (id) ON DELETE SET NULL
+);
+
+CREATE TABLE room_messages (
+	id SERIAL NOT NULL, 
+	room_id INTEGER NOT NULL, 
+	sender_id INTEGER NOT NULL, 
+	body TEXT NOT NULL, 
+	hidden BOOLEAN NOT NULL, 
+	sent_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(room_id) REFERENCES rooms (id) ON DELETE CASCADE, 
+	FOREIGN KEY(sender_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE TABLE tips (
@@ -164,6 +186,25 @@ CREATE TABLE reports (
 	FOREIGN KEY(reported_user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
+CREATE TABLE room_message_reports (
+	message_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	PRIMARY KEY (message_id, user_id), 
+	FOREIGN KEY(message_id) REFERENCES room_messages (id) ON DELETE CASCADE, 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE tip_reactions (
+	tip_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	value INTEGER NOT NULL, 
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	PRIMARY KEY (tip_id, user_id), 
+	FOREIGN KEY(tip_id) REFERENCES tips (id) ON DELETE CASCADE, 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 CREATE TABLE votes (
 	tip_id INTEGER NOT NULL, 
 	voter_id INTEGER NOT NULL, 
@@ -179,6 +220,8 @@ CREATE TABLE votes (
 
 alter table places enable row level security;
 
+alter table rooms enable row level security;
+
 alter table sample_questions enable row level security;
 
 alter table users enable row level security;
@@ -191,6 +234,8 @@ alter table email_otps enable row level security;
 
 alter table plan_tasks enable row level security;
 
+alter table room_messages enable row level security;
+
 alter table tips enable row level security;
 
 alter table unanswered_questions enable row level security;
@@ -200,6 +245,10 @@ alter table messages enable row level security;
 alter table plan_progress enable row level security;
 
 alter table reports enable row level security;
+
+alter table room_message_reports enable row level security;
+
+alter table tip_reactions enable row level security;
 
 alter table votes enable row level security;
 

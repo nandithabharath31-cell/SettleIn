@@ -19,8 +19,8 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from .db import (
-    Base, BuddyRequest, ClassTip, Message, Place, PlanTask, SampleQuestion,
-    SessionLocal, Tip, User, Vote, create_tables, engine,
+    Base, BuddyRequest, ClassTip, Message, Place, PlanTask, Room, RoomMessage, SampleQuestion,
+    SessionLocal, Tip, TipReaction, User, Vote, create_tables, engine,
 )
 from .pes import parse_srn
 from .security import hash_password
@@ -35,6 +35,10 @@ STUDENTS = [
     ("Rahul", "PES1UG23CS045", "senior1234", "pg", "Karnataka", "Kannada, English"),
     ("Meera", "PES1UG25EC012", "senior1234", "hostel", "Kerala", "Malayalam, English"),
     ("Kiran", "PES1UG24ME077", "senior1234", "pg", "Tamil Nadu", "Tamil, English"),
+    # More freshers, so "Freshers like you" (batchmates, D-34) has people to meet
+    ("Aditi", "PES1UG26AM310", "demo1234", "hostel", "Kerala", "Malayalam, English"),
+    ("Sneha", "PES1UG26EC105", "demo1234", "pg", "Kerala", "Malayalam, English, Hindi"),
+    ("Rohan", "PES1UG26CS222", "demo1234", "hostel", "Karnataka", "Kannada, English"),
 ]
 
 # (name, email, password, department, subjects) - sample staff, not real people
@@ -169,6 +173,13 @@ def seed(db) -> None:
         db.flush()
         for voter in voters:
             db.add(Vote(tip_id=tip.id, voter_id=people[voter].id, value="true"))
+        if verified:
+            # Sample 👍/👎 ratings (D-32): a few students found it helpful, now and then one didn't.
+            raters = [n for n in ("Priya", "Karthik", "Anjali", "Rahul", "Meera", "Kiran") if n != author]
+            n = len(tip.body) % 4 + 2                     # 2 to 5 ratings, varied per tip
+            for i, name in enumerate(raters[:n]):
+                value = -1 if (i == n - 1 and len(tip.title) % 3 == 0) else 1
+                db.add(TipReaction(tip_id=tip.id, user_id=people[name].id, value=value))
 
     for email, subject, cat, body in CLASS_TIPS:
         db.add(ClassTip(author_id=people[email].id, subject=subject, category=cat, body=body))
@@ -178,6 +189,18 @@ def seed(db) -> None:
     accepted = BuddyRequest(fresher_id=people["Priya"].id, senior_id=people["Anjali"].id, status="accepted")
     db.add(accepted)
     db.add(BuddyRequest(fresher_id=people["Karthik"].id, senior_id=people["Anjali"].id, status="pending"))
+    # Batchmates (D-34): Aditi (also from Kerala) said hi to Priya, waiting for her answer.
+    db.add(BuddyRequest(fresher_id=people["Aditi"].id, senior_id=people["Priya"].id, status="pending", kind="peer"))
+    # Hometown room for Kerala with a few friendly messages.
+    room = Room(state="Kerala", name="Kerala room")
+    db.add(room)
+    db.flush()
+    for i, (who, text) in enumerate([
+        ("Anjali", "Welcome to the Kerala room! Ask anything about settling in, seniors here are happy to help."),
+        ("Aditi", "Hi all, I'm in the girls' hostel, first year AI & ML. Anyone else from Kochi?"),
+        ("Meera", "Tip: the first weekend is a good time to set up your metro card and UPI before classes get busy."),
+    ]):
+        db.add(RoomMessage(room_id=room.id, sender_id=people[who].id, body=text, sent_at=stamp + timedelta(minutes=10 * i)))
     db.flush()
     db.add(Message(request_id=accepted.id, sender_id=people["Priya"].id, body="Hi chechi! I just reached the hostel. Where do I get a SIM?", sent_at=stamp))
     db.add(Message(request_id=accepted.id, sender_id=people["Anjali"].id, body="Welcome Priya! Jio works best here. Carry Aadhaar and a photo to the shop near the park.", sent_at=stamp + timedelta(minutes=5)))

@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { addClassTip, deleteClassTip, getClassTips } from "../api";
 import { useLoad } from "../useLoad";
+import Skeleton from "../Skeleton";
 
 const CATEGORY_ICONS = {
   Textbooks: "📚", Notebooks: "📓", Assignments: "📝", Attendance: "🙋",
@@ -64,7 +65,8 @@ function AddClassTip({ user, categories, onSaved, question }) {
 
 function ClassTips({ user, params }) {
   const [subject, setSubject] = useState("");
-  const { data, error, reload } = useLoad(() => getClassTips(subject), [subject]);
+  // All class tips are loaded once; the subject chips filter them in the browser (instant).
+  const { data, error, reload, loading } = useLoad(() => getClassTips(""), [], "classTips:");
 
   async function remove(id) {
     if (!window.confirm("Delete this class tip?")) return;
@@ -74,7 +76,9 @@ function ClassTips({ user, params }) {
 
   // Group tips by subject so each course gets its own section.
   const groups = {};
-  data?.tips.forEach((t) => (groups[t.subject] = [...(groups[t.subject] ?? []), t]));
+  data?.tips
+    .filter((t) => subject === "" || t.subject === subject)
+    .forEach((t) => (groups[t.subject] = [...(groups[t.subject] ?? []), t]));
 
   return (
     <>
@@ -85,7 +89,7 @@ function ClassTips({ user, params }) {
       </div>
 
       <div className="class-layout">
-        <div>
+        <div className={loading ? "refreshing" : ""}>
           <div className="chips" style={{ marginBottom: 14 }}>
             <button className={`chip ${subject === "" ? "active" : ""}`} onClick={() => setSubject("")}>All subjects</button>
             {data?.subjects.map((s) => (
@@ -93,7 +97,7 @@ function ClassTips({ user, params }) {
             ))}
           </div>
           {error && <p className="error">{error}</p>}
-          {!data && !error && <p className="muted">Loading…</p>}
+          {!data && !error && <Skeleton cards={2} />}
           {data && data.tips.length === 0 && <p className="empty">No class tips yet.</p>}
           {Object.entries(groups).map(([name, tips]) => (
             <section key={name} className="subject-group">

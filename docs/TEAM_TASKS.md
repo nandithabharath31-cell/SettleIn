@@ -5,11 +5,11 @@
 >
 > | Who | Sprint job |
 > |-----|-----------|
-> | **Nanditha** | S0 landing ✔️, S2 login pages ✔️, S3 Home / Emergency Card / 7 days, S5 pages, S7 demo |
-> | **Avani** | S1 database ✔️, S2 login API ✔️, S5 tips API, S6 buddy API. **Also: set up real email codes** (team Gmail + app password → `Backend/.env`, test with `python -m app.test_email <PES email>`; steps in `appdocs/S1-S2-login.md`) |
-> | **Samaira** | S5 Ask SettleIn (Gemini key in `Backend/.env` as `GEMINI_API_KEY`) |
-> | **Chag** | S4 Student Map; check the sample places' locations and the Emergency Card numbers |
-> | **Anushka** | S3 First 7 Days content, S7 phone-size check against the prototype |
+> | **Nanditha** (team lead, backend) | Backend: database, login, tips, buddy and rooms APIs, Supabase; demo and docs |
+> | **Anushka** (backend) | Backend with Nanditha; **set up real email codes** (team Gmail + app password → `Backend/.env`, test with `python -m app.test_email <PES email>`; steps in `appdocs/S1-S2-login.md`) |
+> | **Avani** (frontend) | Frontend pages and phone-size check against the prototype |
+> | **Samaira** (AI) | Ask SettleIn (Gemini key in `Backend/.env` as `GEMINI_API_KEY`) |
+> | **Chag** (maps & data) | Student Map; check the sample places' locations and the Emergency Card numbers |
 >
 > **Try the app:** demo logins Priya `PES1UG26CS999` / `demo1234` (fresher) and Anjali `PES1UG24CS101` / `senior1234` (senior). Running it: see the main [README](../README.md).
 

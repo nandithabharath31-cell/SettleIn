@@ -48,7 +48,7 @@ function Answer({ reply, onAsk, navigate }) {
 }
 
 function Ask({ params, navigate }) {
-  const { data: samples } = useLoad(getSampleQuestions);
+  const { data: samples } = useLoad(getSampleQuestions, [], "samples");
   const [messages, setMessages] = useState([]);   // [{ from: "me", text } | { from: "bot", reply }]
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);

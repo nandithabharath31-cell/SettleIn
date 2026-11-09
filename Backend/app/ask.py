@@ -110,20 +110,25 @@ def ask(data: AskIn, user: User = Depends(current_user), db: Session = Depends(g
 
     # Retrieval: every trusted document gets a score.
     docs = []
-    for tip in db.scalars(select(Tip).where(Tip.status == "verified")).all():
+    verified = db.scalars(select(Tip).where(Tip.status == "verified")).all()
+    class_tips = db.scalars(select(ClassTip)).all()
+    # All authors in one query (the database is far away; one trip instead of one per tip).
+    author_ids = {t.author_id for t in verified if t.author_id} | {ct.author_id for ct in class_tips}
+    authors = {u.id: u for u in db.scalars(select(User).where(User.id.in_(author_ids)))} if author_ids else {}
+    for tip in verified:
         if not is_fresh(tip):
             continue          # verified more than 90 days ago: "May be outdated", AI skips it
         text_words = words(f"{tip.title} {tip.body} {tip.category} {tip.place_name}")
         score = (3 if tip.category in q_cats else 0) + len(q_words & text_words)
-        author = db.get(User, tip.author_id) if tip.author_id else None
+        author = authors.get(tip.author_id)
         docs.append({"score": score, "type": "senior", "id": tip.id, "title": tip.title, "body": tip.body,
                      "label": "Verified senior tip", "author": author_label(author),
                      "verified_by": 3, "place_id": tip.place_id, "category": tip.category})
-    for ct in db.scalars(select(ClassTip)).all():
+    for ct in class_tips:
         text_words = words(f"{ct.subject} {ct.category} {ct.body}")
         overlap = len(q_words & text_words)
         score = ((2 if "Academics" in q_cats else 0) + overlap * 2) if overlap else 0
-        author = db.get(User, ct.author_id)
+        author = authors.get(ct.author_id)
         docs.append({"score": score, "type": "faculty", "id": ct.id, "title": f"{ct.subject} · {ct.category}",
                      "body": ct.body, "label": "PES faculty class tip", "author": author_label(author),
                      "verified_by": None, "place_id": None, "category": "Academics"})

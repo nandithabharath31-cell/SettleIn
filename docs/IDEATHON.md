@@ -580,7 +580,7 @@ An **interactive Figma prototype** (D-18), updated for D-19 to D-21: clickable p
 ## 13. Feasibility, roadmap and impact
 
 ### Feasibility
-- **Team of five with clear owners:** Nanditha (lead, frontend), Avani (backend, database), Samaira (AI), Chag (maps and data), Anushka (UI design). Step-by-step plan in [PLAN.md](PLAN.md).
+- **Team of five with clear owners:** Nanditha (team lead, backend), Anushka (backend), Avani (frontend), Samaira (AI), Chag (maps and data). *(Roles updated 2026-11-09.)* Step-by-step plan in [PLAN.md](PLAN.md).
 - **Already working:** React frontend shell, FastAPI backend, frontend ↔ backend connection, Supabase project (steps 0.0 to 0.6).
 - **Data ready before the event:** ~20 real senior tips, ~15 map places, 3–4 plan tasks per day (D-14).
 - **Safe demo:** only the chat uses AI, and it has a no-AI fallback.

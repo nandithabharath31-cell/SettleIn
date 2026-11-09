@@ -138,8 +138,11 @@ export const getSampleQuestions = () => apiFetch("/api/sample-questions");
 export const ask = (question) => apiFetch("/api/ask", { method: "POST", body: { question } });
 
 // Senior Tips
-export const getTips = (category = "") =>
-  apiFetch(`/api/tips?category=${encodeURIComponent(category)}`);
+export const getTips = (category = "", sort = "top") =>
+  apiFetch(`/api/tips?category=${encodeURIComponent(category)}&sort=${sort}`);
+// reactTip: 👍 ("up") or 👎 ("down") a verified tip; the same again undoes it. Returns the updated tip.
+export const reactTip = (id, value) =>
+  apiFetch(`/api/tips/${id}/react`, { method: "POST", body: { value } });
 export const getTipsToVerify = () => apiFetch("/api/tips/to-verify");
 export const getMyTips = () => apiFetch("/api/tips/mine");
 export const addTip = (tip) => apiFetch("/api/tips", { method: "POST", body: tip });
@@ -158,8 +161,9 @@ export const deleteClassTip = (id) => apiFetch(`/api/class-tips/${id}`, { method
 
 // Hometown Buddy + chat
 export const getBuddies = () => apiFetch("/api/buddies");
-export const sayHi = (seniorId) =>
-  apiFetch("/api/buddies/request", { method: "POST", body: { senior_id: seniorId } });
+// sayHi: to a senior (mentor) or another fresher (batchmate, D-34).
+export const sayHi = (toId) =>
+  apiFetch("/api/buddies/request", { method: "POST", body: { to_id: toId } });
 export const respondRequest = (id, action) =>
   apiFetch(`/api/buddies/${id}/respond`, { method: "POST", body: { action } });
 export const reportBuddy = (id, reason = "") =>
@@ -167,5 +171,9 @@ export const reportBuddy = (id, reason = "") =>
 export const getChats = () => apiFetch("/api/chats");
 export const getMessages = (requestId, after = 0) =>
   apiFetch(`/api/chats/${requestId}/messages?after=${after}`);
+// Hometown room (one group chat per home state, D-34)
+export const getRoom = (after = 0) => apiFetch(`/api/rooms/mine?after=${after}`);
+export const postRoomMessage = (body) => apiFetch("/api/rooms/mine/messages", { method: "POST", body: { body } });
+export const reportRoomMessage = (id) => apiFetch(`/api/rooms/messages/${id}/report`, { method: "POST" });
 export const sendMessage = (requestId, body) =>
   apiFetch(`/api/chats/${requestId}/messages`, { method: "POST", body: { body } });

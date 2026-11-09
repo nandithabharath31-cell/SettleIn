@@ -71,7 +71,10 @@ engine = create_engine(
     # SQLite: allow use from several requests. PostgreSQL: prepare_threshold=None turns off
     # "prepared statements", which Supabase's pooler (port 6543, PgBouncer) doesn't support.
     connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {"prepare_threshold": None},
-    pool_pre_ping=True,
+    # No pool_pre_ping: it adds a ~130 ms "are you alive?" trip to Supabase before every
+    # request. Instead, connections are simply replaced every 4 minutes (pool_recycle),
+    # before Supabase's pooler would drop them as idle.
+    pool_recycle=240,
 )
 
 # A "session" is one conversation with the database: read, change, then commit.
@@ -191,6 +194,18 @@ class Vote(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class TipReaction(Base):
+    """A 👍 (helpful, +1) or 👎 (not helpful, -1) on a verified tip, from anyone logged in.
+    One per person per tip (two-column primary key). Separate from Vote: votes decide
+    whether a tip is Verified; reactions only rank tips by how useful people found them (D-32)."""
+    __tablename__ = "tip_reactions"
+
+    tip_id: Mapped[int] = mapped_column(ForeignKey("tips.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    value: Mapped[int] = mapped_column(Integer)          # +1 or -1
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class Report(Base):
     """A report on a tip or on a person (Hometown Buddy). 3 reports hide a tip."""
     __tablename__ = "reports"
@@ -205,14 +220,18 @@ class Report(Base):
 
 
 class BuddyRequest(Base):
-    """A 'Say hi' from a fresher to a senior. Chat opens once the senior accepts.
-    A senior can have at most 3 accepted freshers."""
+    """A 'Say hi' between two students. The chat opens once the receiver accepts.
+    kind = "mentor": a fresher (fresher_id) asks a senior (senior_id) to guide them.
+    kind = "peer":   a fresher asks another fresher (batchmates, D-34). Then
+                     fresher_id = the one who said hi, senior_id = the one who received it.
+    A senior can guide any number of freshers (D-33)."""
     __tablename__ = "buddy_requests"
     __table_args__ = (UniqueConstraint("fresher_id", "senior_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    fresher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    senior_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    fresher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))   # who said hi
+    senior_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))    # who received it
+    kind: Mapped[str] = mapped_column(String(10), default="mentor")                       # mentor or peer
     status: Mapped[str] = mapped_column(String(10), default="pending")  # pending, accepted, declined, closed
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -226,6 +245,38 @@ class Message(Base):
     sender_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     body: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Room(Base):
+    """A hometown group room, one per home state (e.g. "Kerala room"), D-34.
+    Only students whose home state matches can read and post."""
+    __tablename__ = "rooms"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    state: Mapped[str] = mapped_column(String(40), unique=True)
+    name: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RoomMessage(Base):
+    """A message in a hometown room. Hidden after 3 reports."""
+    __tablename__ = "room_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id", ondelete="CASCADE"))
+    sender_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    body: Mapped[str] = mapped_column(Text)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False)
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RoomMessageReport(Base):
+    """One report per person per room message (two-column primary key)."""
+    __tablename__ = "room_message_reports"
+
+    message_id: Mapped[int] = mapped_column(ForeignKey("room_messages.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class UnansweredQuestion(Base):
@@ -270,6 +321,12 @@ def create_tables():
     if tables and "class_tips" not in tables:
         Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    # Small upgrade for databases made before D-34 (e.g. our Supabase): add the
+    # buddy_requests.kind column. Existing requests become "mentor", as they were.
+    columns = {c["name"] for c in inspect(engine).get_columns("buddy_requests")}
+    if "kind" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("alter table buddy_requests add column kind varchar(10) not null default 'mentor'"))
     if engine.dialect.name == "postgresql":
         # Supabase: lock every table to the backend only. Row Level Security ON with
         # no policies = Supabase's public (anon) key can't read or write anything (A-7).

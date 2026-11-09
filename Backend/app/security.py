@@ -24,7 +24,12 @@ from .db import EmailOtp, User, get_db
 from .mailer import deliver, demo_mode, explain_error  # noqa: F401 (demo_mode used by other modules)
 
 # The secret that signs tokens and code hashes. Set JWT_SECRET in .env for real use.
-SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me-in-backend-env-file")
+# The fallback below is public (it's in this file), so it's only for local testing:
+# on Vercel the backend refuses to start without a real JWT_SECRET, because with the
+# public fallback anyone could make their own login tokens.
+if os.getenv("VERCEL") and not os.getenv("JWT_SECRET", "").strip():
+    raise RuntimeError("JWT_SECRET is not set in Vercel -> Settings -> Environment Variables (use a long random value).")
+SECRET = os.getenv("JWT_SECRET", "").strip() or "dev-only-secret-change-me-in-backend-env-file"
 TOKEN_DAYS = 30
 CODE_MINUTES = 10
 MAX_ATTEMPTS = 5
